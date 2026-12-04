@@ -279,10 +279,9 @@ export default function SafetyGridMapCanvas({
 
     L.control.zoom({ position: "bottomright" }).addTo(map);
 
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       attribution:
-        '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OSM</a> &copy; <a href="https://carto.com/attributions" target="_blank" rel="noreferrer">CARTO</a> · Open-Meteo · SIATA · MEData',
-      subdomains: "abcd",
+        '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> · Open-Meteo · SIATA · MEData',
       maxZoom: 19,
     }).addTo(map);
 
@@ -686,7 +685,7 @@ export default function SafetyGridMapCanvas({
       {/* Cuerpo Split-Screen: Mapa limpio (Izquierda) + Inspector de Inteligencia Urbana (Derecha) */}
       <div className="grid grid-cols-1 lg:grid-cols-12">
         {/* Mapa Leaflet limpio */}
-        <div className="relative h-[440px] w-full bg-slate-100 sm:h-[520px] lg:col-span-7 lg:h-[630px] xl:col-span-8">
+        <div className="atlas-clean-tiles relative h-[440px] w-full bg-slate-100 sm:h-[520px] lg:col-span-7 lg:h-[630px] xl:col-span-8">
           <div ref={mapContainerRef} className="h-full w-full z-0" />
 
           {/* Leyenda compacta flotante en esquina inferior izquierda */}
@@ -754,12 +753,12 @@ export default function SafetyGridMapCanvas({
               </p>
 
               {/* Mejor ventana balanceada en el sector */}
-              <div className="mt-3 flex items-center justify-between rounded-xl bg-white/10 px-3 py-2 text-xs">
-                <span className="inline-flex items-center gap-1.5 text-slate-200">
-                  <Clock className="h-3.5 w-3.5 text-emerald-400" />
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white/10 px-3 py-2 text-xs">
+                <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-slate-200">
+                  <Clock className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
                   Mejor ventana 24 h:
                 </span>
-                <strong className="tabular-nums text-emerald-300">
+                <strong className="whitespace-nowrap tabular-nums text-emerald-300">
                   {balancedWindow.dayLabel} {balancedWindow.startLabel}–{balancedWindow.endLabel} ({balancedWindow.balancedScore}/100)
                 </strong>
               </div>
