@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Ventana Limpia Medellín — Aire, lluvia y UV hora a hora",
+  title: "Muévete Informado · Ventana Limpia Medellín — Seguridad peatonal, aire, lluvia y UV",
   description:
-    "Descubre a qué hora y en qué zona de Medellín conviene salir a caminar, entrenar o moverse al aire libre combinando PM2.5, probabilidad de lluvia y radiación UV con datos abiertos verificados.",
+    "Explora por cuadrantes y franjas horarias qué tan seguro es caminar en Medellín y cruza PM2.5, lluvia y radiación UV en vivo con datos abiertos verificados (Open-Meteo, SIATA y MEData).",
 };
 
 export default function RootLayout({

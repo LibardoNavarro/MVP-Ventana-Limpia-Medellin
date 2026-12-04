@@ -2,7 +2,15 @@
 
 import { useState } from "react";
 import { Wind } from "lucide-react";
-import type { AirStatusResponse, ComunasGeoJson, HistoricalSummary, SafetySummary } from "@/lib/types";
+import { hourToFranjaId } from "@/lib/air-metrics";
+import type {
+  AirStatusResponse,
+  ComunasGeoJson,
+  HistoricalSummary,
+  SafetyGridData,
+  SafetySummary,
+} from "@/lib/types";
+import { SafetyGridMap } from "./SafetyGridMap";
 import { TodayTrafficLight } from "./TodayTrafficLight";
 import { ZoneComparison } from "./ZoneComparison";
 import { HistoricalInsights } from "./HistoricalInsights";
@@ -13,6 +21,7 @@ interface DashboardClientProps {
   historical: HistoricalSummary;
   comunasGeoJson: ComunasGeoJson;
   safetySummary: SafetySummary;
+  safetyGrid: SafetyGridData;
 }
 
 export function DashboardClient({
@@ -20,6 +29,7 @@ export function DashboardClient({
   historical,
   comunasGeoJson,
   safetySummary,
+  safetyGrid,
 }: DashboardClientProps) {
   const [airStatus, setAirStatus] = useState<AirStatusResponse>(initialAirStatus);
   const [selectedZoneId, setSelectedZoneId] = useState<string>(initialAirStatus.zones[1]?.id ?? "centro");
@@ -27,6 +37,12 @@ export function DashboardClient({
 
   const selectedZone = airStatus.zones.find((z) => z.id === selectedZoneId) ?? airStatus.zones[0];
   const selectedZoneSafety = safetySummary.zones.find((z) => z.id === selectedZone.id) ?? safetySummary.zones[0];
+  const currentFranja = hourToFranjaId(Number(airStatus.bogotaNowIso.slice(11, 13)));
+
+  const handleSyncZoneByComuna = (comunaCode: string) => {
+    const match = airStatus.zones.find((z) => z.comuna === comunaCode);
+    if (match) setSelectedZoneId(match.id);
+  };
 
   const handleRefresh = async () => {
     setIsRefreshing(true);
@@ -54,18 +70,21 @@ export function DashboardClient({
             </div>
             <div>
               <h1 className="text-sm font-extrabold tracking-tight text-slate-900 sm:text-base">
-                Ventana Limpia Medellín
+                Muévete Informado · Medellín
               </h1>
-              <p className="text-[11px] text-slate-500">Aire (PM2.5), lluvia y UV hora a hora</p>
+              <p className="text-[11px] text-slate-500">Seguridad peatonal, aire (PM2.5), lluvia y UV</p>
             </div>
           </div>
 
           <nav aria-label="Navegación de secciones" className="hidden items-center gap-4 text-xs font-semibold text-slate-600 md:flex">
+            <a href="#mapa-seguridad" className="transition hover:text-emerald-700">
+              Mapa seguridad
+            </a>
             <a href="#semaforo" className="transition hover:text-emerald-700">
               Semáforo de hoy
             </a>
             <a href="#mapa" className="transition hover:text-emerald-700">
-              Mapa y 24 h
+              Aire y 24 h
             </a>
             <a href="#hallazgos" className="transition hover:text-emerald-700">
               Últimos 90 días
@@ -92,6 +111,16 @@ export function DashboardClient({
 
       {/* Contenido principal */}
       <main className="mx-auto w-full max-w-6xl flex-1 space-y-10 px-4 py-6 sm:px-6 sm:py-8">
+        {/* Mapa interactivo principal estilo Muévete Informado (grilla ~355 m + 16 comunas + ubicación) */}
+        <div id="mapa-seguridad" className="scroll-mt-20">
+          <SafetyGridMap
+            safetyGrid={safetyGrid}
+            comunasGeoJson={comunasGeoJson}
+            initialFranja={currentFranja}
+            onSyncZoneByComuna={handleSyncZoneByComuna}
+          />
+        </div>
+
         {/* Hero compacto con la pregunta central */}
         <div className="rounded-2xl border border-slate-200/90 bg-white px-5 py-5 shadow-xs sm:px-6">
           <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">

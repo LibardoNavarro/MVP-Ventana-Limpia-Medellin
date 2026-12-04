@@ -57,6 +57,30 @@ ZONES: list[dict[str, str]] = [
 
 URBAN_COMUNAS = [f"{i:02d}" for i in range(1, 17)]
 
+COMUNA_NAMES: dict[str, str] = {
+    "01": "Popular",
+    "02": "Santa Cruz",
+    "03": "Manrique",
+    "04": "Aranjuez",
+    "05": "Castilla",
+    "06": "Doce de Octubre",
+    "07": "Robledo",
+    "08": "Villa Hermosa",
+    "09": "Buenos Aires",
+    "10": "La Candelaria (Centro)",
+    "11": "Laureles - Estadio",
+    "12": "La América",
+    "13": "San Javier",
+    "14": "El Poblado",
+    "15": "Guayabal",
+    "16": "Belén",
+}
+
+# Grilla espacial anónima (~355 m × 355 m) sobre zona urbana de Medellín
+GRID_STEP_DEG = 0.0032
+MEDELLIN_LAT_MIN, MEDELLIN_LAT_MAX = 6.165, 6.325
+MEDELLIN_LON_MIN, MEDELLIN_LON_MAX = -75.655, -75.520
+
 FRANJAS: list[dict[str, Any]] = [
     {"id": "madrugada", "label": "Madrugada", "hours_label": "00:00–05:59", "start_hour": 0, "end_hour": 5},
     {"id": "manana", "label": "Mañana", "hours_label": "06:00–11:59", "start_hour": 6, "end_hour": 11},
@@ -211,6 +235,12 @@ def main() -> None:
     hurto_walk_modalidad: dict[tuple[str, str], Counter[str]] = defaultdict(Counter)
     hurto_walk_hourly_city: dict[int, int] = defaultdict(int)
 
+    # Grilla espacial anónima (~355 m): solo conteos agregados (se suprimen celdas < 5)
+    grid_counts: dict[tuple[str, int, int], int] = defaultdict(int)
+    grid_comunas: dict[tuple[str, int, int], Counter[str]] = defaultdict(Counter)
+    grid_modalidades: dict[tuple[str, int, int], Counter[str]] = defaultdict(Counter)
+    comuna_centroid_acc: dict[str, list[float]] = defaultdict(lambda: [0.0, 0.0, 0.0])
+
     with hurto_path.open("r", encoding="utf-8", errors="replace", newline="") as f:
         reader = csv.DictReader(f)
         for row in reader:
@@ -252,6 +282,23 @@ def main() -> None:
                 hurto_walk_hourly_city[hour] += 1
                 mod = (row.get("modalidad") or "Sin dato").strip()
                 hurto_walk_modalidad[(comuna, franja)][mod] += 1
+
+                # Agrupación espacial anónima en celdas de ~355 m (coordenadas crudas jamás se exportan)
+                try:
+                    lat_v = float((row.get("latitud") or "").replace(",", "."))
+                    lon_v = float((row.get("longitud") or "").replace(",", "."))
+                    if MEDELLIN_LAT_MIN <= lat_v <= MEDELLIN_LAT_MAX and MEDELLIN_LON_MIN <= lon_v <= MEDELLIN_LON_MAX:
+                        gi = math.floor((lat_v - MEDELLIN_LAT_MIN) / GRID_STEP_DEG)
+                        gj = math.floor((lon_v - MEDELLIN_LON_MIN) / GRID_STEP_DEG)
+                        gkey = (franja, gi, gj)
+                        grid_counts[gkey] += 1
+                        grid_comunas[gkey][comuna] += 1
+                        grid_modalidades[gkey][mod] += 1
+                        comuna_centroid_acc[comuna][0] += lat_v
+                        comuna_centroid_acc[comuna][1] += lon_v
+                        comuna_centroid_acc[comuna][2] += 1.0
+                except ValueError:
+                    pass
 
     # ------------------------------------------------------------------
     # 2. PROCESAMIENTO VÍCTIMAS EN INCIDENTES VIALES (VENTANA RECIENTE 24 MESES: 2019-10-01 a 2021-09-30)
@@ -652,6 +699,95 @@ def main() -> None:
     out_path.write_text(json.dumps(output, indent=2, ensure_ascii=False), encoding="utf-8")
 
     # ------------------------------------------------------------------
+    # 4. GENERAR data/safety_grid.json (GRILLA ANÓNIMA ~355 m, SUPRESIÓN ESTRICTA < 5)
+    # ------------------------------------------------------------------
+    valid_grid_vals = sorted(float(cnt) for cnt in grid_counts.values() if cnt >= 5)
+    grid_p50 = round(percentile(valid_grid_vals, 0.50), 1) if valid_grid_vals else 10.0
+    grid_p85 = round(percentile(valid_grid_vals, 0.85), 1) if valid_grid_vals else 30.0
+    suppressed_grid_cells = sum(1 for cnt in grid_counts.values() if 1 <= cnt <= 4)
+
+    def grid_level(cnt: int) -> str:
+        if cnt < grid_p50:
+            return "Bajo"
+        if cnt < grid_p85:
+            return "Medio"
+        return "Alto"
+
+    cells_by_franja: dict[str, list[dict[str, Any]]] = {fr["id"]: [] for fr in FRANJAS}
+    for (franja, gi, gj), cnt in grid_counts.items():
+        if cnt < 5:
+            # Supresión obligatoria Ley 1581: ninguna celda con 1–4 registros se publica
+            continue
+        lat_sw = round(MEDELLIN_LAT_MIN + gi * GRID_STEP_DEG, 5)
+        lon_sw = round(MEDELLIN_LON_MIN + gj * GRID_STEP_DEG, 5)
+        dom_comuna = grid_comunas[(franja, gi, gj)].most_common(1)[0][0]
+        top_mod_name, top_mod_cnt = grid_modalidades[(franja, gi, gj)].most_common(1)[0]
+        safe_mod = top_mod_name if top_mod_cnt >= 5 else "Varias modalidades"
+        cells_by_franja[franja].append(
+            {
+                "lat": lat_sw,
+                "lon": lon_sw,
+                "c": dom_comuna,
+                "n": cnt,
+                "l": grid_level(cnt),
+                "m": safe_mod,
+            }
+        )
+
+    for fr_id in cells_by_franja:
+        cells_by_franja[fr_id].sort(key=lambda x: x["n"], reverse=True)
+
+    # Resumen por comuna (las 16 comunas urbanas) para el selector "Todas las comunas"
+    comuna_all_vals = sorted(float(hurto_walk_cf[(c, fr["id"])]) for c in URBAN_COMUNAS for fr in FRANJAS)
+    comunas_grid_meta = []
+    for c in URBAN_COMUNAS:
+        acc = comuna_centroid_acc[c]
+        center_lat = round(acc[0] / acc[2], 5) if acc[2] > 0 else 6.2442
+        center_lon = round(acc[1] / acc[2], 5) if acc[2] > 0 else -75.5812
+        fr_stats: dict[str, Any] = {}
+        for fr in FRANJAS:
+            fid = fr["id"]
+            cnt = hurto_walk_cf[(c, fid)]
+            pct = percentile_rank(comuna_all_vals, float(cnt))
+            top_m_list = hurto_walk_modalidad[(c, fid)].most_common(1)
+            top_m = top_m_list[0][0] if top_m_list and top_m_list[0][1] >= 5 else "Sin dato predominante"
+            fr_stats[fid] = {
+                "count": cnt if cnt >= 5 or cnt == 0 else None,
+                "suppressed": 1 <= cnt <= 4,
+                "level": risk_level_from_percentile(pct),
+                "top_modalidad": top_m,
+            }
+        comunas_grid_meta.append(
+            {
+                "code": c,
+                "name": COMUNA_NAMES.get(c, f"Comuna {c}"),
+                "lat": center_lat,
+                "lon": center_lon,
+                "franjas": fr_stats,
+            }
+        )
+
+    grid_payload = {
+        "metadata": {
+            "generated_at_utc": now_utc,
+            "source": "MEData — Hurto a persona (ID 1-027-23-000011, Secretaría de Seguridad, Alcaldía de Medellín)",
+            "license": "CC BY-SA 4.0",
+            "analysis_window": f"{hurto_profile['recent_window_start']} a {hurto_profile['recent_window_end']} (24 meses, medio_transporte = Caminata)",
+            "cutoff_date": hurto_profile["max_date_raw"],
+            "grid_step_deg": GRID_STEP_DEG,
+            "grid_approx_meters": 355,
+            "thresholds": {"p50_medio_min": grid_p50, "p85_alto_min": grid_p85},
+            "privacy_rule": "Solo celdas agregadas de ~355 m con >= 5 reportes. Cero coordenadas individuales publicadas.",
+            "suppressed_cells_1_to_4": suppressed_grid_cells,
+            "published_cells_total": sum(len(v) for v in cells_by_franja.values()),
+        },
+        "comunas": comunas_grid_meta,
+        "cells": cells_by_franja,
+    }
+    grid_path = data_dir / "safety_grid.json"
+    grid_path.write_text(json.dumps(grid_payload, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+
+    # ------------------------------------------------------------------
     # REPORTE EN CONSOLA (FASE A)
     # ------------------------------------------------------------------
     print("\n" + "=" * 74)
@@ -682,7 +818,9 @@ def main() -> None:
         print(f"  Hora pico hurto caminando en Medellín: {cross_findings['peak_hurto_hour']['label']} ({cross_findings['peak_hurto_hour']['count_24m']:,} casos en 24m) vs. mínimo: {cross_findings['lowest_hurto_hour']['label']} ({cross_findings['lowest_hurto_hour']['count_24m']:,})")
         print(f"  Hora pico siniestralidad peatonal: {cross_findings['peak_vial_hour']['label']} ({cross_findings['peak_vial_hour']['count_24m']:,} víctimas en 24m)")
 
-    print(f"\nArchivo generado: {out_path.relative_to(repo_root)} ({out_path.stat().st_size / 1024:.1f} KB)")
+    print(f"\nArchivos generados:")
+    print(f"  {out_path.relative_to(repo_root)} ({out_path.stat().st_size / 1024:.1f} KB)")
+    print(f"  {grid_path.relative_to(repo_root)} ({grid_path.stat().st_size / 1024:.1f} KB) | celdas publicadas={grid_payload['metadata']['published_cells_total']} | suprimidas(1–4)={suppressed_grid_cells} | umbrales P50={grid_p50}, P85={grid_p85}")
 
 
 if __name__ == "__main__":

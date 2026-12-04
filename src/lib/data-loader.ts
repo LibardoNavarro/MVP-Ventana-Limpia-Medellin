@@ -15,6 +15,7 @@ import type {
   FallbackPayload,
   HistoricalSummary,
   HourlyPoint,
+  SafetyGridData,
   SafetySummary,
   ZoneForecast,
 } from "./types";
@@ -26,6 +27,7 @@ const METHODOLOGY_NOTE =
 let cachedHistorical: HistoricalSummary | null = null;
 let cachedGeoJson: ComunasGeoJson | null = null;
 let cachedSafety: SafetySummary | null = null;
+let cachedSafetyGrid: SafetyGridData | null = null;
 
 export function loadHistoricalSummary(): HistoricalSummary {
   if (!cachedHistorical) {
@@ -49,6 +51,14 @@ export function loadSafetySummary(): SafetySummary {
     cachedSafety = JSON.parse(raw) as SafetySummary;
   }
   return cachedSafety;
+}
+
+export function loadSafetyGrid(): SafetyGridData {
+  if (!cachedSafetyGrid) {
+    const raw = fs.readFileSync(path.join(DATA_DIR, "safety_grid.json"), "utf-8");
+    cachedSafetyGrid = JSON.parse(raw) as SafetyGridData;
+  }
+  return cachedSafetyGrid;
 }
 
 export async function getSafetyStatus(): Promise<SafetySummary & { isFallback: boolean; sourceStatus: string }> {

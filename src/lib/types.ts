@@ -468,3 +468,49 @@ export interface BalancedBestWindow extends BestWindow {
   safetyLevel: RiskLevel;
   safetyIndex: number;
 }
+
+export interface SafetyGridCell {
+  lat: number;
+  lon: number;
+  c: string;
+  n: number;
+  l: RiskLevel;
+  m: string;
+}
+
+export interface SafetyGridComunaMeta {
+  code: string;
+  name: string;
+  lat: number;
+  lon: number;
+  franjas: Record<
+    FranjaId,
+    {
+      count: number | null;
+      suppressed: boolean;
+      level: RiskLevel;
+      top_modalidad: string;
+    }
+  >;
+}
+
+export interface SafetyGridData {
+  metadata: {
+    generated_at_utc: string;
+    source: string;
+    license: string;
+    analysis_window: string;
+    cutoff_date: string;
+    grid_step_deg: number;
+    grid_approx_meters: number;
+    thresholds: {
+      p50_medio_min: number;
+      p85_alto_min: number;
+    };
+    privacy_rule: string;
+    suppressed_cells_1_to_4: number;
+    published_cells_total: number;
+  };
+  comunas: SafetyGridComunaMeta[];
+  cells: Record<FranjaId, SafetyGridCell[]>;
+}
