@@ -1,0 +1,3122 @@
+{
+  "metadata": {
+    "generated_at_utc": "2026-12-03T23:41:17Z",
+    "timezone": "America/Bogota",
+    "sources": [
+      {
+        "name": "Open-Meteo Air Quality API (CAMS Global)",
+        "url": "https://air-quality-api.open-meteo.com/v1/air-quality",
+        "license": "CC BY 4.0",
+        "cutoff": "2026-09-04T00:00 a 2026-12-03T18:00",
+        "notes": "Resolución espacial CAMS Global (~40 km): serie horaria uniforme de PM2.5/PM10/UV para el Valle de Aburrá."
+      },
+      {
+        "name": "Open-Meteo Weather Forecast API",
+        "url": "https://api.open-meteo.com/v1/forecast",
+        "license": "CC BY 4.0",
+        "cutoff": "2026-09-04T00:00 a 2026-12-03T18:00",
+        "notes": "Diferenciación espacial real por zona en temperatura, probabilidad de lluvia y precipitación."
+      },
+      {
+        "name": "SIATA — Red Oficial de Calidad del Aire (AMVA)",
+        "url": "https://siata.gov.co/EntregaData1/Datos_SIATA_Aire_pm25.json",
+        "license": "Datos abiertos públicos AMVA / SIATA",
+        "cutoff": "2023-07-31 04:00:00 a 2024-07-31 04:00:00",
+        "notes": "Archivo histórico estático oficial (7 estaciones activas en Medellín; filtrado calidad <= 2.5 y exclusión de -9999)."
+      }
+    ],
+    "standards": {
+      "ica_colombia_pm25": "Resolución 2254 de 2017 (Buena 0–12, Aceptable 12.1–37, Sensibles 37.1–55, Dañina 55.1–150 µg/m³)",
+      "who_2021_pm25": "OMS 2021 (Guía anual ≤ 5 µg/m³, Guía 24 h ≤ 15 µg/m³)"
+    }
+  },
+  "profiling": {
+    "open_meteo_90d": {
+      "pm2_5": {
+        "total": 13074,
+        "nulls": 0,
+        "null_pct": 0.0,
+        "valid": 13074,
+        "min": 1.4,
+        "p05": 3.2,
+        "median": 8.4,
+        "mean": 9.88,
+        "p95": 21.8,
+        "p99": 27.4,
+        "max": 31.7,
+        "iqr_upper_fence": 24.35,
+        "outliers_above_iqr": 426,
+        "outliers_pct": 3.26
+      },
+      "pm10": {
+        "total": 13074,
+        "nulls": 0,
+        "null_pct": 0.0,
+        "valid": 13074,
+        "min": 1.4,
+        "p05": 3.3,
+        "median": 8.5,
+        "mean": 10.1,
+        "p95": 22.1,
+        "p99": 28.5,
+        "max": 32.1,
+        "iqr_upper_fence": 24.95,
+        "outliers_above_iqr": 420,
+        "outliers_pct": 3.21
+      },
+      "uv_index": {
+        "total": 13074,
+        "nulls": 0,
+        "null_pct": 0.0,
+        "valid": 13074,
+        "min": 0.0,
+        "p05": 0.0,
+        "median": 0.0,
+        "mean": 1.74,
+        "p95": 8.75,
+        "p99": 11.0,
+        "max": 12.55,
+        "iqr_upper_fence": 6.38,
+        "outliers_above_iqr": 1302,
+        "outliers_pct": 9.96
+      },
+      "temperature_2m": {
+        "total": 13074,
+        "nulls": 0,
+        "null_pct": 0.0,
+        "valid": 13074,
+        "min": 14.8,
+        "p05": 17.1,
+        "median": 20.2,
+        "mean": 21.3,
+        "p95": 28.0,
+        "p99": 29.7,
+        "max": 32.3,
+        "iqr_upper_fence": 32.0,
+        "outliers_above_iqr": 2,
+        "outliers_pct": 0.02
+      },
+      "precipitation_probability": {
+        "total": 13074,
+        "nulls": 0,
+        "null_pct": 0.0,
+        "valid": 13074,
+        "min": 0.0,
+        "p05": 0.0,
+        "median": 29.0,
+        "mean": 37.63,
+        "p95": 98.0,
+        "p99": 100.0,
+        "max": 100.0,
+        "iqr_upper_fence": 161.5,
+        "outliers_above_iqr": 0,
+        "outliers_pct": 0.0
+      },
+      "precipitation": {
+        "total": 13074,
+        "nulls": 0,
+        "null_pct": 0.0,
+        "valid": 13074,
+        "min": 0.0,
+        "p05": 0.0,
+        "median": 0.0,
+        "mean": 0.22,
+        "p95": 1.2,
+        "p99": 3.7,
+        "max": 9.4,
+        "iqr_upper_fence": 0.25,
+        "outliers_above_iqr": 2121,
+        "outliers_pct": 16.22
+      }
+    },
+    "siata_medellin": {
+      "total_medellin_records": 61495,
+      "sentinel_minus_9999": 2214,
+      "rejected_quality_gt_2_5": 2003,
+      "valid_records": 57278,
+      "valid_pct": 93.14,
+      "pm2_5_valid": {
+        "total": 57278,
+        "nulls": 0,
+        "null_pct": 0.0,
+        "valid": 57278,
+        "min": 0.0,
+        "p05": 4.91,
+        "median": 18.29,
+        "mean": 20.26,
+        "p95": 41.71,
+        "p99": 54.0,
+        "max": 231.88,
+        "iqr_upper_fence": 48.38,
+        "outliers_above_iqr": 1207,
+        "outliers_pct": 2.11
+      }
+    }
+  },
+  "findings": {
+    "open_meteo_90d": {
+      "window_start": "2026-09-04T00:00",
+      "window_end": "2026-12-03T18:00",
+      "hours_per_zone": 2179,
+      "total_zone_hours": 13074,
+      "aq_spatially_uniform_cams_40km": true,
+      "worst_morning_hour": {
+        "hour": 6,
+        "label": "06:00",
+        "pm2_5_mean": 10.85,
+        "pm2_5_median": 9.5,
+        "pm10_mean": 11.01,
+        "uv_mean": 0.04,
+        "temp_mean": 17.3,
+        "precip_prob_mean": 23.0,
+        "precip_mean_mm": 0.07,
+        "rain_hours_pct": 13.0,
+        "outdoor_score": 78.5,
+        "ica_colombia": "Buena",
+        "who_2021": "Cumple guía 24 h OMS (≤15 µg/m³)"
+      },
+      "best_afternoon_hour": {
+        "hour": 13,
+        "label": "13:00",
+        "pm2_5_mean": 5.7,
+        "pm2_5_median": 5.5,
+        "pm10_mean": 5.94,
+        "uv_mean": 5.3,
+        "temp_mean": 26.78,
+        "precip_prob_mean": 58.4,
+        "precip_mean_mm": 1.105,
+        "rain_hours_pct": 67.9,
+        "outdoor_score": 72.1,
+        "ica_colombia": "Buena",
+        "who_2021": "Cumple guía 24 h OMS (≤15 µg/m³)"
+      },
+      "morning_to_afternoon_pm25_reduction_pct": 47.5,
+      "worst_overall_hour": {
+        "hour": 20,
+        "label": "20:00",
+        "pm2_5_mean": 16.03,
+        "pm2_5_median": 15.1,
+        "pm10_mean": 16.31,
+        "uv_mean": 0.0,
+        "temp_mean": 20.35,
+        "precip_prob_mean": 36.0,
+        "precip_mean_mm": 0.103,
+        "rain_hours_pct": 22.4,
+        "outdoor_score": 67.6,
+        "ica_colombia": "Aceptable",
+        "who_2021": "Supera guía 24 h OMS (>15 µg/m³)"
+      },
+      "best_overall_hour": {
+        "hour": 13,
+        "label": "13:00",
+        "pm2_5_mean": 5.7,
+        "pm2_5_median": 5.5,
+        "pm10_mean": 5.94,
+        "uv_mean": 5.3,
+        "temp_mean": 26.78,
+        "precip_prob_mean": 58.4,
+        "precip_mean_mm": 1.105,
+        "rain_hours_pct": 67.9,
+        "outdoor_score": 72.1,
+        "ica_colombia": "Buena",
+        "who_2021": "Cumple guía 24 h OMS (≤15 µg/m³)"
+      },
+      "peak_to_trough_pm25_reduction_pct": 64.4,
+      "best_outdoor_hour": {
+        "hour": 9,
+        "label": "09:00",
+        "pm2_5_mean": 6.82,
+        "pm2_5_median": 5.8,
+        "pm10_mean": 7.11,
+        "uv_mean": 5.04,
+        "temp_mean": 23.19,
+        "precip_prob_mean": 17.8,
+        "precip_mean_mm": 0.041,
+        "rain_hours_pct": 19.8,
+        "outdoor_score": 85.2,
+        "ica_colombia": "Buena",
+        "who_2021": "Cumple guía 24 h OMS (≤15 µg/m³)"
+      },
+      "worst_outdoor_hour": {
+        "hour": 19,
+        "label": "19:00",
+        "pm2_5_mean": 15.26,
+        "pm2_5_median": 14.65,
+        "pm10_mean": 15.61,
+        "uv_mean": 0.0,
+        "temp_mean": 21.1,
+        "precip_prob_mean": 42.3,
+        "precip_mean_mm": 0.112,
+        "rain_hours_pct": 27.2,
+        "outdoor_score": 66.7,
+        "ica_colombia": "Aceptable",
+        "who_2021": "Supera guía 24 h OMS (>15 µg/m³)"
+      },
+      "rainiest_afternoon_day": {
+        "day_index": 4,
+        "day_name": "Viernes",
+        "is_weekend": false,
+        "pm2_5_mean": 9.09,
+        "precip_prob_mean": 40.9,
+        "afternoon_precip_prob_mean": 65.5,
+        "afternoon_precip_mean_mm": 0.569,
+        "afternoon_rain_hours_pct": 67.2,
+        "temp_mean": 21.34,
+        "outdoor_score_mean": 74.3
+      },
+      "driest_afternoon_day": {
+        "day_index": 1,
+        "day_name": "Martes",
+        "is_weekend": false,
+        "pm2_5_mean": 10.37,
+        "precip_prob_mean": 32.7,
+        "afternoon_precip_prob_mean": 56.9,
+        "afternoon_precip_mean_mm": 0.547,
+        "afternoon_rain_hours_pct": 54.4,
+        "temp_mean": 21.35,
+        "outdoor_score_mean": 74.8
+      },
+      "rainiest_afternoon_zone": {
+        "id": "robledo",
+        "name": "Robledo / Fac. de Minas",
+        "afternoon_precip_prob_mean": 69.0,
+        "afternoon_precip_mean_mm": 0.545
+      },
+      "driest_afternoon_zone": {
+        "id": "aranjuez",
+        "name": "Aranjuez / Norte",
+        "afternoon_precip_prob_mean": 54.2,
+        "afternoon_precip_mean_mm": 0.43
+      }
+    },
+    "siata_medellin_stations": {
+      "window_start": "2023-07-31 04:00:00",
+      "window_end": "2024-07-31 04:00:00",
+      "stations_count": 7,
+      "worst_morning_hour": {
+        "hour": 9,
+        "label": "09:00",
+        "pm2_5_mean": 28.71,
+        "ica_colombia": "Aceptable"
+      },
+      "best_afternoon_hour": {
+        "hour": 17,
+        "label": "17:00",
+        "pm2_5_mean": 13.77,
+        "ica_colombia": "Aceptable"
+      },
+      "morning_to_afternoon_pm25_reduction_pct": 52.0,
+      "most_polluted_station": {
+        "code": 12,
+        "short_name": "Tráfico Centro",
+        "pm2_5_mean": 26.81,
+        "who_exceedance_15_pct": 81.9
+      },
+      "cleanest_station": {
+        "code": 80,
+        "short_name": "Villahermosa (EPM)",
+        "pm2_5_mean": 17.04,
+        "who_exceedance_15_pct": 51.4
+      },
+      "cleanest_vs_most_polluted_reduction_pct": 36.4,
+      "weekday_pm25_mean": 20.65,
+      "weekend_pm25_mean": 19.26
+    }
+  },
+  "hourly_90d": [
+    {
+      "hour": 0,
+      "label": "00:00",
+      "pm2_5_mean": 13.05,
+      "pm2_5_median": 12.0,
+      "pm10_mean": 13.27,
+      "uv_mean": 0.0,
+      "temp_mean": 18.37,
+      "precip_prob_mean": 26.5,
+      "precip_mean_mm": 0.057,
+      "rain_hours_pct": 21.8,
+      "outdoor_score": 74.4,
+      "ica_colombia": "Aceptable",
+      "who_2021": "Cumple guía 24 h OMS (≤15 µg/m³)"
+    },
+    {
+      "hour": 1,
+      "label": "01:00",
+      "pm2_5_mean": 12.16,
+      "pm2_5_median": 11.9,
+      "pm10_mean": 12.34,
+      "uv_mean": 0.0,
+      "temp_mean": 18.59,
+      "precip_prob_mean": 27.0,
+      "precip_mean_mm": 0.086,
+      "rain_hours_pct": 20.5,
+      "outdoor_score": 75.5,
+      "ica_colombia": "Aceptable",
+      "who_2021": "Cumple guía 24 h OMS (≤15 µg/m³)"
+    },
+    {
+      "hour": 2,
+      "label": "02:00",
+      "pm2_5_mean": 11.43,
+      "pm2_5_median": 10.9,
+      "pm10_mean": 11.61,
+      "uv_mean": 0.0,
+      "temp_mean": 18.12,
+      "precip_prob_mean": 28.8,
+      "precip_mean_mm": 0.096,
+      "rain_hours_pct": 20.1,
+      "outdoor_score": 75.9,
+      "ica_colombia": "Buena",
+      "who_2021": "Cumple guía 24 h OMS (≤15 µg/m³)"
+    },
+    {
+      "hour": 3,
+      "label": "03:00",
+      "pm2_5_mean": 10.76,
+      "pm2_5_median": 9.8,
+      "pm10_mean": 10.92,
+      "uv_mean": 0.0,
+      "temp_mean": 17.89,
+      "precip_prob_mean": 31.1,
+      "precip_mean_mm": 0.087,
+      "rain_hours_pct": 17.0,
+      "outdoor_score": 76.1,
+      "ica_colombia": "Buena",
+      "who_2021": "Cumple guía 24 h OMS (≤15 µg/m³)"
+    },
+    {
+      "hour": 4,
+      "label": "04:00",
+      "pm2_5_mean": 10.28,
+      "pm2_5_median": 9.5,
+      "pm10_mean": 10.44,
+      "uv_mean": 0.0,
+      "temp_mean": 17.65,
+      "precip_prob_mean": 31.6,
+      "precip_mean_mm": 0.062,
+      "rain_hours_pct": 14.8,
+      "outdoor_score": 76.6,
+      "ica_colombia": "Buena",
+      "who_2021": "Cumple guía 24 h OMS (≤15 µg/m³)"
+    },
+    {
+      "hour": 5,
+      "label": "05:00",
+      "pm2_5_mean": 10.24,
+      "pm2_5_median": 9.4,
+      "pm10_mean": 10.41,
+      "uv_mean": 0.0,
+      "temp_mean": 17.46,
+      "precip_prob_mean": 28.2,
+      "precip_mean_mm": 0.058,
+      "rain_hours_pct": 14.1,
+      "outdoor_score": 77.7,
+      "ica_colombia": "Buena",
+      "who_2021": "Cumple guía 24 h OMS (≤15 µg/m³)"
+    },
+    {
+      "hour": 6,
+      "label": "06:00",
+      "pm2_5_mean": 10.85,
+      "pm2_5_median": 9.5,
+      "pm10_mean": 11.01,
+      "uv_mean": 0.04,
+      "temp_mean": 17.3,
+      "precip_prob_mean": 23.0,
+      "precip_mean_mm": 0.07,
+      "rain_hours_pct": 13.0,
+      "outdoor_score": 78.5,
+      "ica_colombia": "Buena",
+      "who_2021": "Cumple guía 24 h OMS (≤15 µg/m³)"
+    },
+    {
+      "hour": 7,
+      "label": "07:00",
+      "pm2_5_mean": 8.48,
+      "pm2_5_median": 7.3,
+      "pm10_mean": 8.61,
+      "uv_mean": 0.62,
+      "temp_mean": 18.92,
+      "precip_prob_mean": 19.2,
+      "precip_mean_mm": 0.052,
+      "rain_hours_pct": 11.4,
+      "outdoor_score": 82.8,
+      "ica_colombia": "Buena",
+      "who_2021": "Cumple guía 24 h OMS (≤15 µg/m³)"
+    },
+    {
+      "hour": 8,
+      "label": "08:00",
+      "pm2_5_mean": 8.14,
+      "pm2_5_median": 7.0,
+      "pm10_mean": 8.37,
+      "uv_mean": 2.34,
+      "temp_mean": 20.83,
+      "precip_prob_mean": 17.7,
+      "precip_mean_mm": 0.049,
+      "rain_hours_pct": 11.5,
+      "outdoor_score": 83.7,
+      "ica_colombia": "Buena",
+      "who_2021": "Cumple guía 24 h OMS (≤15 µg/m³)"
+    },
+    {
+      "hour": 9,
+      "label": "09:00",
+      "pm2_5_mean": 6.82,
+      "pm2_5_median": 5.8,
+      "pm10_mean": 7.11,
+      "uv_mean": 5.04,
+      "temp_mean": 23.19,
+      "precip_prob_mean": 17.8,
+      "precip_mean_mm": 0.041,
+      "rain_hours_pct": 19.8,
+      "outdoor_score": 85.2,
+      "ica_colombia": "Buena",
+      "who_2021": "Cumple guía 24 h OMS (≤15 µg/m³)"
+    },
+    {
+      "hour": 10,
+      "label": "10:00",
+      "pm2_5_mean": 6.26,
+      "pm2_5_median": 5.5,
+      "pm10_mean": 6.55,
+      "uv_mean": 7.3,
+      "temp_mean": 25.07,
+      "precip_prob_mean": 20.7,
+      "precip_mean_mm": 0.07,
+      "rain_hours_pct": 33.3,
+      "outdoor_score": 78.5,
+      "ica_colombia": "Buena",
+      "who_2021": "Cumple guía 24 h OMS (≤15 µg/m³)"
+    },
+    {
+      "hour": 11,
+      "label": "11:00",
+      "pm2_5_mean": 5.93,
+      "pm2_5_median": 5.4,
+      "pm10_mean": 6.21,
+      "uv_mean": 8.12,
+      "temp_mean": 26.4,
+      "precip_prob_mean": 31.5,
+      "precip_mean_mm": 0.138,
+      "rain_hours_pct": 46.9,
+      "outdoor_score": 72.3,
+      "ica_colombia": "Buena",
+      "who_2021": "Cumple guía 24 h OMS (≤15 µg/m³)"
+    },
+    {
+      "hour": 12,
+      "label": "12:00",
+      "pm2_5_mean": 5.76,
+      "pm2_5_median": 5.5,
+      "pm10_mean": 6.02,
+      "uv_mean": 6.92,
+      "temp_mean": 26.74,
+      "precip_prob_mean": 46.3,
+      "precip_mean_mm": 0.433,
+      "rain_hours_pct": 58.2,
+      "outdoor_score": 71.4,
+      "ica_colombia": "Buena",
+      "who_2021": "Cumple guía 24 h OMS (≤15 µg/m³)"
+    },
+    {
+      "hour": 13,
+      "label": "13:00",
+      "pm2_5_mean": 5.7,
+      "pm2_5_median": 5.5,
+      "pm10_mean": 5.94,
+      "uv_mean": 5.3,
+      "temp_mean": 26.78,
+      "precip_prob_mean": 58.4,
+      "precip_mean_mm": 1.105,
+      "rain_hours_pct": 67.9,
+      "outdoor_score": 72.1,
+      "ica_colombia": "Buena",
+      "who_2021": "Cumple guía 24 h OMS (≤15 µg/m³)"
+    },
+    {
+      "hour": 14,
+      "label": "14:00",
+      "pm2_5_mean": 5.85,
+      "pm2_5_median": 5.6,
+      "pm10_mean": 6.08,
+      "uv_mean": 3.45,
+      "temp_mean": 25.75,
+      "precip_prob_mean": 66.2,
+      "precip_mean_mm": 0.849,
+      "rain_hours_pct": 71.2,
+      "outdoor_score": 72.0,
+      "ica_colombia": "Buena",
+      "who_2021": "Cumple guía 24 h OMS (≤15 µg/m³)"
+    },
+    {
+      "hour": 15,
+      "label": "15:00",
+      "pm2_5_mean": 6.09,
+      "pm2_5_median": 5.8,
+      "pm10_mean": 6.32,
+      "uv_mean": 1.82,
+      "temp_mean": 24.96,
+      "precip_prob_mean": 72.0,
+      "precip_mean_mm": 0.664,
+      "rain_hours_pct": 72.3,
+      "outdoor_score": 70.2,
+      "ica_colombia": "Buena",
+      "who_2021": "Cumple guía 24 h OMS (≤15 µg/m³)"
+    },
+    {
+      "hour": 16,
+      "label": "16:00",
+      "pm2_5_mean": 6.53,
+      "pm2_5_median": 6.4,
+      "pm10_mean": 6.74,
+      "uv_mean": 0.68,
+      "temp_mean": 24.13,
+      "precip_prob_mean": 73.2,
+      "precip_mean_mm": 0.486,
+      "rain_hours_pct": 66.8,
+      "outdoor_score": 69.2,
+      "ica_colombia": "Buena",
+      "who_2021": "Cumple guía 24 h OMS (≤15 µg/m³)"
+    },
+    {
+      "hour": 17,
+      "label": "17:00",
+      "pm2_5_mean": 7.81,
+      "pm2_5_median": 7.6,
+      "pm10_mean": 7.98,
+      "uv_mean": 0.12,
+      "temp_mean": 22.92,
+      "precip_prob_mean": 65.7,
+      "precip_mean_mm": 0.303,
+      "rain_hours_pct": 55.1,
+      "outdoor_score": 69.7,
+      "ica_colombia": "Buena",
+      "who_2021": "Cumple guía 24 h OMS (≤15 µg/m³)"
+    },
+    {
+      "hour": 18,
+      "label": "18:00",
+      "pm2_5_mean": 9.19,
+      "pm2_5_median": 9.0,
+      "pm10_mean": 9.33,
+      "uv_mean": 0.0,
+      "temp_mean": 21.1,
+      "precip_prob_mean": 53.2,
+      "precip_mean_mm": 0.174,
+      "rain_hours_pct": 41.4,
+      "outdoor_score": 71.6,
+      "ica_colombia": "Buena",
+      "who_2021": "Cumple guía 24 h OMS (≤15 µg/m³)"
+    },
+    {
+      "hour": 19,
+      "label": "19:00",
+      "pm2_5_mean": 15.26,
+      "pm2_5_median": 14.65,
+      "pm10_mean": 15.61,
+      "uv_mean": 0.0,
+      "temp_mean": 21.1,
+      "precip_prob_mean": 42.3,
+      "precip_mean_mm": 0.112,
+      "rain_hours_pct": 27.2,
+      "outdoor_score": 66.7,
+      "ica_colombia": "Aceptable",
+      "who_2021": "Supera guía 24 h OMS (>15 µg/m³)"
+    },
+    {
+      "hour": 20,
+      "label": "20:00",
+      "pm2_5_mean": 16.03,
+      "pm2_5_median": 15.1,
+      "pm10_mean": 16.31,
+      "uv_mean": 0.0,
+      "temp_mean": 20.35,
+      "precip_prob_mean": 36.0,
+      "precip_mean_mm": 0.103,
+      "rain_hours_pct": 22.4,
+      "outdoor_score": 67.6,
+      "ica_colombia": "Aceptable",
+      "who_2021": "Supera guía 24 h OMS (>15 µg/m³)"
+    },
+    {
+      "hour": 21,
+      "label": "21:00",
+      "pm2_5_mean": 15.57,
+      "pm2_5_median": 14.6,
+      "pm10_mean": 15.81,
+      "uv_mean": 0.0,
+      "temp_mean": 19.74,
+      "precip_prob_mean": 31.4,
+      "precip_mean_mm": 0.068,
+      "rain_hours_pct": 14.8,
+      "outdoor_score": 69.6,
+      "ica_colombia": "Aceptable",
+      "who_2021": "Supera guía 24 h OMS (>15 µg/m³)"
+    },
+    {
+      "hour": 22,
+      "label": "22:00",
+      "pm2_5_mean": 15.16,
+      "pm2_5_median": 13.7,
+      "pm10_mean": 15.38,
+      "uv_mean": 0.0,
+      "temp_mean": 19.17,
+      "precip_prob_mean": 28.2,
+      "precip_mean_mm": 0.055,
+      "rain_hours_pct": 16.5,
+      "outdoor_score": 71.0,
+      "ica_colombia": "Aceptable",
+      "who_2021": "Supera guía 24 h OMS (>15 µg/m³)"
+    },
+    {
+      "hour": 23,
+      "label": "23:00",
+      "pm2_5_mean": 14.18,
+      "pm2_5_median": 13.3,
+      "pm10_mean": 14.39,
+      "uv_mean": 0.0,
+      "temp_mean": 18.7,
+      "precip_prob_mean": 26.8,
+      "precip_mean_mm": 0.079,
+      "rain_hours_pct": 20.2,
+      "outdoor_score": 72.8,
+      "ica_colombia": "Aceptable",
+      "who_2021": "Cumple guía 24 h OMS (≤15 µg/m³)"
+    }
+  ],
+  "zones_90d": [
+    {
+      "id": "aranjuez",
+      "name": "Aranjuez / Norte",
+      "comuna": "04",
+      "comuna_name": "ARANJUEZ",
+      "lat": 6.2818,
+      "lon": -75.5628,
+      "siata_station_code": 86,
+      "siata_station_note": "Estación SIATA directa en la comuna (I.E. Ciro Mendía)",
+      "elevation_m": 1510.0,
+      "pm2_5_mean": 9.88,
+      "pm10_mean": 10.1,
+      "uv_peak_mean": 8.12,
+      "temp_mean": 21.4,
+      "precip_prob_mean": 31.1,
+      "afternoon_precip_prob_mean": 54.2,
+      "afternoon_precip_mean_mm": 0.43,
+      "rain_hours_pct": 31.8,
+      "outdoor_score_mean": 76.2,
+      "ica_colombia": "Buena",
+      "who_2021": "Cumple guía 24 h OMS (≤15 µg/m³)",
+      "who_exceedance_15_pct": 17.26,
+      "ica_distribution_pct": {
+        "buena": 71.41,
+        "aceptable": 28.59
+      },
+      "hourly": [
+        {
+          "hour": 0,
+          "pm2_5_mean": 13.05,
+          "precip_prob_mean": 23.4,
+          "uv_mean": 0.0,
+          "temp_mean": 18.35,
+          "outdoor_score": 75.3
+        },
+        {
+          "hour": 1,
+          "pm2_5_mean": 12.16,
+          "precip_prob_mean": 22.7,
+          "uv_mean": 0.0,
+          "temp_mean": 18.61,
+          "outdoor_score": 76.7
+        },
+        {
+          "hour": 2,
+          "pm2_5_mean": 11.43,
+          "precip_prob_mean": 22.6,
+          "uv_mean": 0.0,
+          "temp_mean": 18.19,
+          "outdoor_score": 77.8
+        },
+        {
+          "hour": 3,
+          "pm2_5_mean": 10.76,
+          "precip_prob_mean": 22.7,
+          "uv_mean": 0.0,
+          "temp_mean": 17.95,
+          "outdoor_score": 78.7
+        },
+        {
+          "hour": 4,
+          "pm2_5_mean": 10.28,
+          "precip_prob_mean": 21.7,
+          "uv_mean": 0.0,
+          "temp_mean": 17.7,
+          "outdoor_score": 79.6
+        },
+        {
+          "hour": 5,
+          "pm2_5_mean": 10.24,
+          "precip_prob_mean": 18.9,
+          "uv_mean": 0.0,
+          "temp_mean": 17.5,
+          "outdoor_score": 80.5
+        },
+        {
+          "hour": 6,
+          "pm2_5_mean": 10.85,
+          "precip_prob_mean": 15.0,
+          "uv_mean": 0.04,
+          "temp_mean": 17.33,
+          "outdoor_score": 80.9
+        },
+        {
+          "hour": 7,
+          "pm2_5_mean": 8.48,
+          "precip_prob_mean": 12.2,
+          "uv_mean": 0.62,
+          "temp_mean": 18.68,
+          "outdoor_score": 84.9
+        },
+        {
+          "hour": 8,
+          "pm2_5_mean": 8.14,
+          "precip_prob_mean": 10.9,
+          "uv_mean": 2.34,
+          "temp_mean": 20.51,
+          "outdoor_score": 85.8
+        },
+        {
+          "hour": 9,
+          "pm2_5_mean": 6.82,
+          "precip_prob_mean": 11.0,
+          "uv_mean": 5.04,
+          "temp_mean": 23.04,
+          "outdoor_score": 87.3
+        },
+        {
+          "hour": 10,
+          "pm2_5_mean": 6.26,
+          "precip_prob_mean": 13.4,
+          "uv_mean": 7.3,
+          "temp_mean": 25.01,
+          "outdoor_score": 80.7
+        },
+        {
+          "hour": 11,
+          "pm2_5_mean": 5.93,
+          "precip_prob_mean": 23.7,
+          "uv_mean": 8.12,
+          "temp_mean": 26.38,
+          "outdoor_score": 74.6
+        },
+        {
+          "hour": 12,
+          "pm2_5_mean": 5.76,
+          "precip_prob_mean": 37.8,
+          "uv_mean": 6.92,
+          "temp_mean": 27.08,
+          "outdoor_score": 73.9
+        },
+        {
+          "hour": 13,
+          "pm2_5_mean": 5.7,
+          "precip_prob_mean": 49.5,
+          "uv_mean": 5.3,
+          "temp_mean": 27.36,
+          "outdoor_score": 74.7
+        },
+        {
+          "hour": 14,
+          "pm2_5_mean": 5.85,
+          "precip_prob_mean": 57.6,
+          "uv_mean": 3.45,
+          "temp_mean": 26.24,
+          "outdoor_score": 74.6
+        },
+        {
+          "hour": 15,
+          "pm2_5_mean": 6.09,
+          "precip_prob_mean": 64.2,
+          "uv_mean": 1.82,
+          "temp_mean": 25.34,
+          "outdoor_score": 72.5
+        },
+        {
+          "hour": 16,
+          "pm2_5_mean": 6.53,
+          "precip_prob_mean": 66.1,
+          "uv_mean": 0.68,
+          "temp_mean": 24.52,
+          "outdoor_score": 71.3
+        },
+        {
+          "hour": 17,
+          "pm2_5_mean": 7.81,
+          "precip_prob_mean": 59.0,
+          "uv_mean": 0.12,
+          "temp_mean": 23.38,
+          "outdoor_score": 71.8
+        },
+        {
+          "hour": 18,
+          "pm2_5_mean": 9.19,
+          "precip_prob_mean": 46.8,
+          "uv_mean": 0.0,
+          "temp_mean": 21.53,
+          "outdoor_score": 73.5
+        },
+        {
+          "hour": 19,
+          "pm2_5_mean": 15.26,
+          "precip_prob_mean": 36.3,
+          "uv_mean": 0.0,
+          "temp_mean": 21.33,
+          "outdoor_score": 68.5
+        },
+        {
+          "hour": 20,
+          "pm2_5_mean": 16.03,
+          "precip_prob_mean": 31.3,
+          "uv_mean": 0.0,
+          "temp_mean": 20.34,
+          "outdoor_score": 68.9
+        },
+        {
+          "hour": 21,
+          "pm2_5_mean": 15.57,
+          "precip_prob_mean": 28.2,
+          "uv_mean": 0.0,
+          "temp_mean": 19.61,
+          "outdoor_score": 70.5
+        },
+        {
+          "hour": 22,
+          "pm2_5_mean": 15.16,
+          "precip_prob_mean": 26.0,
+          "uv_mean": 0.0,
+          "temp_mean": 19.02,
+          "outdoor_score": 71.7
+        },
+        {
+          "hour": 23,
+          "pm2_5_mean": 14.18,
+          "precip_prob_mean": 24.5,
+          "uv_mean": 0.0,
+          "temp_mean": 18.61,
+          "outdoor_score": 73.5
+        }
+      ]
+    },
+    {
+      "id": "centro",
+      "name": "Centro / La Candelaria",
+      "comuna": "10",
+      "comuna_name": "LA CANDELARIA",
+      "lat": 6.2518,
+      "lon": -75.5636,
+      "siata_station_code": 12,
+      "siata_station_note": "Estación SIATA directa en la comuna (Tráfico Centro)",
+      "elevation_m": 1493.0,
+      "pm2_5_mean": 9.88,
+      "pm10_mean": 10.1,
+      "uv_peak_mean": 8.12,
+      "temp_mean": 21.56,
+      "precip_prob_mean": 31.1,
+      "afternoon_precip_prob_mean": 54.2,
+      "afternoon_precip_mean_mm": 0.502,
+      "rain_hours_pct": 31.4,
+      "outdoor_score_mean": 76.2,
+      "ica_colombia": "Buena",
+      "who_2021": "Cumple guía 24 h OMS (≤15 µg/m³)",
+      "who_exceedance_15_pct": 17.26,
+      "ica_distribution_pct": {
+        "buena": 71.41,
+        "aceptable": 28.59
+      },
+      "hourly": [
+        {
+          "hour": 0,
+          "pm2_5_mean": 13.05,
+          "precip_prob_mean": 23.4,
+          "uv_mean": 0.0,
+          "temp_mean": 18.59,
+          "outdoor_score": 75.3
+        },
+        {
+          "hour": 1,
+          "pm2_5_mean": 12.16,
+          "precip_prob_mean": 22.7,
+          "uv_mean": 0.0,
+          "temp_mean": 18.82,
+          "outdoor_score": 76.7
+        },
+        {
+          "hour": 2,
+          "pm2_5_mean": 11.43,
+          "precip_prob_mean": 22.6,
+          "uv_mean": 0.0,
+          "temp_mean": 18.4,
+          "outdoor_score": 77.8
+        },
+        {
+          "hour": 3,
+          "pm2_5_mean": 10.76,
+          "precip_prob_mean": 22.7,
+          "uv_mean": 0.0,
+          "temp_mean": 18.16,
+          "outdoor_score": 78.7
+        },
+        {
+          "hour": 4,
+          "pm2_5_mean": 10.28,
+          "precip_prob_mean": 21.7,
+          "uv_mean": 0.0,
+          "temp_mean": 17.94,
+          "outdoor_score": 79.6
+        },
+        {
+          "hour": 5,
+          "pm2_5_mean": 10.24,
+          "precip_prob_mean": 18.9,
+          "uv_mean": 0.0,
+          "temp_mean": 17.75,
+          "outdoor_score": 80.5
+        },
+        {
+          "hour": 6,
+          "pm2_5_mean": 10.85,
+          "precip_prob_mean": 15.0,
+          "uv_mean": 0.04,
+          "temp_mean": 17.59,
+          "outdoor_score": 80.9
+        },
+        {
+          "hour": 7,
+          "pm2_5_mean": 8.48,
+          "precip_prob_mean": 12.2,
+          "uv_mean": 0.62,
+          "temp_mean": 18.84,
+          "outdoor_score": 84.9
+        },
+        {
+          "hour": 8,
+          "pm2_5_mean": 8.14,
+          "precip_prob_mean": 10.9,
+          "uv_mean": 2.34,
+          "temp_mean": 20.62,
+          "outdoor_score": 85.8
+        },
+        {
+          "hour": 9,
+          "pm2_5_mean": 6.82,
+          "precip_prob_mean": 11.0,
+          "uv_mean": 5.04,
+          "temp_mean": 23.15,
+          "outdoor_score": 87.3
+        },
+        {
+          "hour": 10,
+          "pm2_5_mean": 6.26,
+          "precip_prob_mean": 13.4,
+          "uv_mean": 7.3,
+          "temp_mean": 25.2,
+          "outdoor_score": 80.7
+        },
+        {
+          "hour": 11,
+          "pm2_5_mean": 5.93,
+          "precip_prob_mean": 23.7,
+          "uv_mean": 8.12,
+          "temp_mean": 26.62,
+          "outdoor_score": 74.6
+        },
+        {
+          "hour": 12,
+          "pm2_5_mean": 5.76,
+          "precip_prob_mean": 37.8,
+          "uv_mean": 6.92,
+          "temp_mean": 27.17,
+          "outdoor_score": 73.9
+        },
+        {
+          "hour": 13,
+          "pm2_5_mean": 5.7,
+          "precip_prob_mean": 49.5,
+          "uv_mean": 5.3,
+          "temp_mean": 27.21,
+          "outdoor_score": 74.7
+        },
+        {
+          "hour": 14,
+          "pm2_5_mean": 5.85,
+          "precip_prob_mean": 57.6,
+          "uv_mean": 3.45,
+          "temp_mean": 26.15,
+          "outdoor_score": 74.6
+        },
+        {
+          "hour": 15,
+          "pm2_5_mean": 6.09,
+          "precip_prob_mean": 64.2,
+          "uv_mean": 1.82,
+          "temp_mean": 25.33,
+          "outdoor_score": 72.5
+        },
+        {
+          "hour": 16,
+          "pm2_5_mean": 6.53,
+          "precip_prob_mean": 66.1,
+          "uv_mean": 0.68,
+          "temp_mean": 24.51,
+          "outdoor_score": 71.3
+        },
+        {
+          "hour": 17,
+          "pm2_5_mean": 7.81,
+          "precip_prob_mean": 59.0,
+          "uv_mean": 0.12,
+          "temp_mean": 23.47,
+          "outdoor_score": 71.8
+        },
+        {
+          "hour": 18,
+          "pm2_5_mean": 9.19,
+          "precip_prob_mean": 46.8,
+          "uv_mean": 0.0,
+          "temp_mean": 21.65,
+          "outdoor_score": 73.5
+        },
+        {
+          "hour": 19,
+          "pm2_5_mean": 15.26,
+          "precip_prob_mean": 36.3,
+          "uv_mean": 0.0,
+          "temp_mean": 21.56,
+          "outdoor_score": 68.5
+        },
+        {
+          "hour": 20,
+          "pm2_5_mean": 16.03,
+          "precip_prob_mean": 31.3,
+          "uv_mean": 0.0,
+          "temp_mean": 20.63,
+          "outdoor_score": 68.9
+        },
+        {
+          "hour": 21,
+          "pm2_5_mean": 15.57,
+          "precip_prob_mean": 28.2,
+          "uv_mean": 0.0,
+          "temp_mean": 19.88,
+          "outdoor_score": 70.5
+        },
+        {
+          "hour": 22,
+          "pm2_5_mean": 15.16,
+          "precip_prob_mean": 26.0,
+          "uv_mean": 0.0,
+          "temp_mean": 19.28,
+          "outdoor_score": 71.7
+        },
+        {
+          "hour": 23,
+          "pm2_5_mean": 14.18,
+          "precip_prob_mean": 24.5,
+          "uv_mean": 0.0,
+          "temp_mean": 18.83,
+          "outdoor_score": 73.5
+        }
+      ]
+    },
+    {
+      "id": "robledo",
+      "name": "Robledo / Fac. de Minas",
+      "comuna": "07",
+      "comuna_name": "ROBLEDO",
+      "lat": 6.2736,
+      "lon": -75.5917,
+      "siata_station_code": 85,
+      "siata_station_note": "Estación SIATA más cercana en ladera noroccidental (San Cristóbal, 5.0 km)",
+      "elevation_m": 1535.0,
+      "pm2_5_mean": 9.88,
+      "pm10_mean": 10.1,
+      "uv_peak_mean": 8.12,
+      "temp_mean": 21.09,
+      "precip_prob_mean": 44.2,
+      "afternoon_precip_prob_mean": 69.0,
+      "afternoon_precip_mean_mm": 0.545,
+      "rain_hours_pct": 31.9,
+      "outdoor_score_mean": 72.2,
+      "ica_colombia": "Buena",
+      "who_2021": "Cumple guía 24 h OMS (≤15 µg/m³)",
+      "who_exceedance_15_pct": 17.26,
+      "ica_distribution_pct": {
+        "buena": 71.41,
+        "aceptable": 28.59
+      },
+      "hourly": [
+        {
+          "hour": 0,
+          "pm2_5_mean": 13.05,
+          "precip_prob_mean": 29.6,
+          "uv_mean": 0.0,
+          "temp_mean": 18.29,
+          "outdoor_score": 73.5
+        },
+        {
+          "hour": 1,
+          "pm2_5_mean": 12.16,
+          "precip_prob_mean": 31.2,
+          "uv_mean": 0.0,
+          "temp_mean": 18.48,
+          "outdoor_score": 74.2
+        },
+        {
+          "hour": 2,
+          "pm2_5_mean": 11.43,
+          "precip_prob_mean": 35.0,
+          "uv_mean": 0.0,
+          "temp_mean": 17.95,
+          "outdoor_score": 74.0
+        },
+        {
+          "hour": 3,
+          "pm2_5_mean": 10.76,
+          "precip_prob_mean": 39.6,
+          "uv_mean": 0.0,
+          "temp_mean": 17.71,
+          "outdoor_score": 73.6
+        },
+        {
+          "hour": 4,
+          "pm2_5_mean": 10.28,
+          "precip_prob_mean": 41.5,
+          "uv_mean": 0.0,
+          "temp_mean": 17.46,
+          "outdoor_score": 73.7
+        },
+        {
+          "hour": 5,
+          "pm2_5_mean": 10.24,
+          "precip_prob_mean": 37.6,
+          "uv_mean": 0.0,
+          "temp_mean": 17.28,
+          "outdoor_score": 74.8
+        },
+        {
+          "hour": 6,
+          "pm2_5_mean": 10.85,
+          "precip_prob_mean": 31.0,
+          "uv_mean": 0.04,
+          "temp_mean": 17.1,
+          "outdoor_score": 76.0
+        },
+        {
+          "hour": 7,
+          "pm2_5_mean": 8.48,
+          "precip_prob_mean": 26.3,
+          "uv_mean": 0.62,
+          "temp_mean": 19.14,
+          "outdoor_score": 80.6
+        },
+        {
+          "hour": 8,
+          "pm2_5_mean": 8.14,
+          "precip_prob_mean": 24.5,
+          "uv_mean": 2.34,
+          "temp_mean": 21.09,
+          "outdoor_score": 81.7
+        },
+        {
+          "hour": 9,
+          "pm2_5_mean": 6.82,
+          "precip_prob_mean": 24.6,
+          "uv_mean": 5.04,
+          "temp_mean": 23.28,
+          "outdoor_score": 83.2
+        },
+        {
+          "hour": 10,
+          "pm2_5_mean": 6.26,
+          "precip_prob_mean": 27.9,
+          "uv_mean": 7.3,
+          "temp_mean": 24.98,
+          "outdoor_score": 76.3
+        },
+        {
+          "hour": 11,
+          "pm2_5_mean": 5.93,
+          "precip_prob_mean": 39.3,
+          "uv_mean": 8.12,
+          "temp_mean": 26.14,
+          "outdoor_score": 69.9
+        },
+        {
+          "hour": 12,
+          "pm2_5_mean": 5.76,
+          "precip_prob_mean": 54.7,
+          "uv_mean": 6.92,
+          "temp_mean": 26.31,
+          "outdoor_score": 68.9
+        },
+        {
+          "hour": 13,
+          "pm2_5_mean": 5.7,
+          "precip_prob_mean": 67.3,
+          "uv_mean": 5.3,
+          "temp_mean": 26.32,
+          "outdoor_score": 69.4
+        },
+        {
+          "hour": 14,
+          "pm2_5_mean": 5.85,
+          "precip_prob_mean": 74.8,
+          "uv_mean": 3.45,
+          "temp_mean": 25.23,
+          "outdoor_score": 69.4
+        },
+        {
+          "hour": 15,
+          "pm2_5_mean": 6.09,
+          "precip_prob_mean": 79.9,
+          "uv_mean": 1.82,
+          "temp_mean": 24.44,
+          "outdoor_score": 67.8
+        },
+        {
+          "hour": 16,
+          "pm2_5_mean": 6.53,
+          "precip_prob_mean": 80.3,
+          "uv_mean": 0.68,
+          "temp_mean": 23.64,
+          "outdoor_score": 67.1
+        },
+        {
+          "hour": 17,
+          "pm2_5_mean": 7.81,
+          "precip_prob_mean": 72.4,
+          "uv_mean": 0.12,
+          "temp_mean": 22.31,
+          "outdoor_score": 67.7
+        },
+        {
+          "hour": 18,
+          "pm2_5_mean": 9.19,
+          "precip_prob_mean": 59.7,
+          "uv_mean": 0.0,
+          "temp_mean": 20.54,
+          "outdoor_score": 69.7
+        },
+        {
+          "hour": 19,
+          "pm2_5_mean": 15.26,
+          "precip_prob_mean": 48.3,
+          "uv_mean": 0.0,
+          "temp_mean": 20.71,
+          "outdoor_score": 64.9
+        },
+        {
+          "hour": 20,
+          "pm2_5_mean": 16.03,
+          "precip_prob_mean": 40.7,
+          "uv_mean": 0.0,
+          "temp_mean": 20.16,
+          "outdoor_score": 66.2
+        },
+        {
+          "hour": 21,
+          "pm2_5_mean": 15.57,
+          "precip_prob_mean": 34.5,
+          "uv_mean": 0.0,
+          "temp_mean": 19.71,
+          "outdoor_score": 68.7
+        },
+        {
+          "hour": 22,
+          "pm2_5_mean": 15.16,
+          "precip_prob_mean": 30.5,
+          "uv_mean": 0.0,
+          "temp_mean": 19.19,
+          "outdoor_score": 70.4
+        },
+        {
+          "hour": 23,
+          "pm2_5_mean": 14.18,
+          "precip_prob_mean": 29.1,
+          "uv_mean": 0.0,
+          "temp_mean": 18.71,
+          "outdoor_score": 72.1
+        }
+      ]
+    },
+    {
+      "id": "laureles",
+      "name": "Laureles / Estadio",
+      "comuna": "11",
+      "comuna_name": "LAURELES",
+      "lat": 6.245,
+      "lon": -75.595,
+      "siata_station_code": 83,
+      "siata_station_note": "Estación SIATA más cercana en zona centro-occidental (Belén, 1.9 km)",
+      "elevation_m": 1502.0,
+      "pm2_5_mean": 9.88,
+      "pm10_mean": 10.1,
+      "uv_peak_mean": 8.12,
+      "temp_mean": 21.33,
+      "precip_prob_mean": 44.2,
+      "afternoon_precip_prob_mean": 69.0,
+      "afternoon_precip_mean_mm": 0.596,
+      "rain_hours_pct": 34.2,
+      "outdoor_score_mean": 72.2,
+      "ica_colombia": "Buena",
+      "who_2021": "Cumple guía 24 h OMS (≤15 µg/m³)",
+      "who_exceedance_15_pct": 17.26,
+      "ica_distribution_pct": {
+        "buena": 71.41,
+        "aceptable": 28.59
+      },
+      "hourly": [
+        {
+          "hour": 0,
+          "pm2_5_mean": 13.05,
+          "precip_prob_mean": 29.6,
+          "uv_mean": 0.0,
+          "temp_mean": 18.43,
+          "outdoor_score": 73.5
+        },
+        {
+          "hour": 1,
+          "pm2_5_mean": 12.16,
+          "precip_prob_mean": 31.2,
+          "uv_mean": 0.0,
+          "temp_mean": 18.62,
+          "outdoor_score": 74.2
+        },
+        {
+          "hour": 2,
+          "pm2_5_mean": 11.43,
+          "precip_prob_mean": 35.0,
+          "uv_mean": 0.0,
+          "temp_mean": 18.11,
+          "outdoor_score": 74.0
+        },
+        {
+          "hour": 3,
+          "pm2_5_mean": 10.76,
+          "precip_prob_mean": 39.6,
+          "uv_mean": 0.0,
+          "temp_mean": 17.91,
+          "outdoor_score": 73.6
+        },
+        {
+          "hour": 4,
+          "pm2_5_mean": 10.28,
+          "precip_prob_mean": 41.5,
+          "uv_mean": 0.0,
+          "temp_mean": 17.64,
+          "outdoor_score": 73.7
+        },
+        {
+          "hour": 5,
+          "pm2_5_mean": 10.24,
+          "precip_prob_mean": 37.6,
+          "uv_mean": 0.0,
+          "temp_mean": 17.48,
+          "outdoor_score": 74.8
+        },
+        {
+          "hour": 6,
+          "pm2_5_mean": 10.85,
+          "precip_prob_mean": 31.0,
+          "uv_mean": 0.04,
+          "temp_mean": 17.3,
+          "outdoor_score": 76.0
+        },
+        {
+          "hour": 7,
+          "pm2_5_mean": 8.48,
+          "precip_prob_mean": 26.3,
+          "uv_mean": 0.62,
+          "temp_mean": 19.24,
+          "outdoor_score": 80.6
+        },
+        {
+          "hour": 8,
+          "pm2_5_mean": 8.14,
+          "precip_prob_mean": 24.5,
+          "uv_mean": 2.34,
+          "temp_mean": 21.29,
+          "outdoor_score": 81.7
+        },
+        {
+          "hour": 9,
+          "pm2_5_mean": 6.82,
+          "precip_prob_mean": 24.6,
+          "uv_mean": 5.04,
+          "temp_mean": 23.47,
+          "outdoor_score": 83.2
+        },
+        {
+          "hour": 10,
+          "pm2_5_mean": 6.26,
+          "precip_prob_mean": 27.9,
+          "uv_mean": 7.3,
+          "temp_mean": 25.24,
+          "outdoor_score": 76.3
+        },
+        {
+          "hour": 11,
+          "pm2_5_mean": 5.93,
+          "precip_prob_mean": 39.3,
+          "uv_mean": 8.12,
+          "temp_mean": 26.54,
+          "outdoor_score": 69.9
+        },
+        {
+          "hour": 12,
+          "pm2_5_mean": 5.76,
+          "precip_prob_mean": 54.7,
+          "uv_mean": 6.92,
+          "temp_mean": 26.58,
+          "outdoor_score": 68.9
+        },
+        {
+          "hour": 13,
+          "pm2_5_mean": 5.7,
+          "precip_prob_mean": 67.3,
+          "uv_mean": 5.3,
+          "temp_mean": 26.51,
+          "outdoor_score": 69.4
+        },
+        {
+          "hour": 14,
+          "pm2_5_mean": 5.85,
+          "precip_prob_mean": 74.8,
+          "uv_mean": 3.45,
+          "temp_mean": 25.6,
+          "outdoor_score": 69.4
+        },
+        {
+          "hour": 15,
+          "pm2_5_mean": 6.09,
+          "precip_prob_mean": 79.9,
+          "uv_mean": 1.82,
+          "temp_mean": 24.89,
+          "outdoor_score": 67.8
+        },
+        {
+          "hour": 16,
+          "pm2_5_mean": 6.53,
+          "precip_prob_mean": 80.3,
+          "uv_mean": 0.68,
+          "temp_mean": 24.03,
+          "outdoor_score": 67.1
+        },
+        {
+          "hour": 17,
+          "pm2_5_mean": 7.81,
+          "precip_prob_mean": 72.4,
+          "uv_mean": 0.12,
+          "temp_mean": 22.65,
+          "outdoor_score": 67.7
+        },
+        {
+          "hour": 18,
+          "pm2_5_mean": 9.19,
+          "precip_prob_mean": 59.7,
+          "uv_mean": 0.0,
+          "temp_mean": 20.85,
+          "outdoor_score": 69.7
+        },
+        {
+          "hour": 19,
+          "pm2_5_mean": 15.26,
+          "precip_prob_mean": 48.3,
+          "uv_mean": 0.0,
+          "temp_mean": 20.95,
+          "outdoor_score": 64.9
+        },
+        {
+          "hour": 20,
+          "pm2_5_mean": 16.03,
+          "precip_prob_mean": 40.7,
+          "uv_mean": 0.0,
+          "temp_mean": 20.38,
+          "outdoor_score": 66.2
+        },
+        {
+          "hour": 21,
+          "pm2_5_mean": 15.57,
+          "precip_prob_mean": 34.5,
+          "uv_mean": 0.0,
+          "temp_mean": 19.92,
+          "outdoor_score": 68.7
+        },
+        {
+          "hour": 22,
+          "pm2_5_mean": 15.16,
+          "precip_prob_mean": 30.5,
+          "uv_mean": 0.0,
+          "temp_mean": 19.36,
+          "outdoor_score": 70.4
+        },
+        {
+          "hour": 23,
+          "pm2_5_mean": 14.18,
+          "precip_prob_mean": 29.1,
+          "uv_mean": 0.0,
+          "temp_mean": 18.84,
+          "outdoor_score": 72.1
+        }
+      ]
+    },
+    {
+      "id": "belen",
+      "name": "Belén",
+      "comuna": "16",
+      "comuna_name": "BELEN",
+      "lat": 6.2294,
+      "lon": -75.5978,
+      "siata_station_code": 83,
+      "siata_station_note": "Estación SIATA directa en la comuna (I.E. Pedro Justo Berrío)",
+      "elevation_m": 1517.0,
+      "pm2_5_mean": 9.88,
+      "pm10_mean": 10.1,
+      "uv_peak_mean": 8.12,
+      "temp_mean": 21.23,
+      "precip_prob_mean": 44.2,
+      "afternoon_precip_prob_mean": 69.0,
+      "afternoon_precip_mean_mm": 0.596,
+      "rain_hours_pct": 34.2,
+      "outdoor_score_mean": 72.2,
+      "ica_colombia": "Buena",
+      "who_2021": "Cumple guía 24 h OMS (≤15 µg/m³)",
+      "who_exceedance_15_pct": 17.26,
+      "ica_distribution_pct": {
+        "buena": 71.41,
+        "aceptable": 28.59
+      },
+      "hourly": [
+        {
+          "hour": 0,
+          "pm2_5_mean": 13.05,
+          "precip_prob_mean": 29.6,
+          "uv_mean": 0.0,
+          "temp_mean": 18.33,
+          "outdoor_score": 73.5
+        },
+        {
+          "hour": 1,
+          "pm2_5_mean": 12.16,
+          "precip_prob_mean": 31.2,
+          "uv_mean": 0.0,
+          "temp_mean": 18.52,
+          "outdoor_score": 74.2
+        },
+        {
+          "hour": 2,
+          "pm2_5_mean": 11.43,
+          "precip_prob_mean": 35.0,
+          "uv_mean": 0.0,
+          "temp_mean": 18.01,
+          "outdoor_score": 74.0
+        },
+        {
+          "hour": 3,
+          "pm2_5_mean": 10.76,
+          "precip_prob_mean": 39.6,
+          "uv_mean": 0.0,
+          "temp_mean": 17.81,
+          "outdoor_score": 73.6
+        },
+        {
+          "hour": 4,
+          "pm2_5_mean": 10.28,
+          "precip_prob_mean": 41.5,
+          "uv_mean": 0.0,
+          "temp_mean": 17.54,
+          "outdoor_score": 73.7
+        },
+        {
+          "hour": 5,
+          "pm2_5_mean": 10.24,
+          "precip_prob_mean": 37.6,
+          "uv_mean": 0.0,
+          "temp_mean": 17.38,
+          "outdoor_score": 74.8
+        },
+        {
+          "hour": 6,
+          "pm2_5_mean": 10.85,
+          "precip_prob_mean": 31.0,
+          "uv_mean": 0.04,
+          "temp_mean": 17.2,
+          "outdoor_score": 76.0
+        },
+        {
+          "hour": 7,
+          "pm2_5_mean": 8.48,
+          "precip_prob_mean": 26.3,
+          "uv_mean": 0.62,
+          "temp_mean": 19.14,
+          "outdoor_score": 80.6
+        },
+        {
+          "hour": 8,
+          "pm2_5_mean": 8.14,
+          "precip_prob_mean": 24.5,
+          "uv_mean": 2.34,
+          "temp_mean": 21.19,
+          "outdoor_score": 81.7
+        },
+        {
+          "hour": 9,
+          "pm2_5_mean": 6.82,
+          "precip_prob_mean": 24.6,
+          "uv_mean": 5.04,
+          "temp_mean": 23.37,
+          "outdoor_score": 83.2
+        },
+        {
+          "hour": 10,
+          "pm2_5_mean": 6.26,
+          "precip_prob_mean": 27.9,
+          "uv_mean": 7.3,
+          "temp_mean": 25.14,
+          "outdoor_score": 76.3
+        },
+        {
+          "hour": 11,
+          "pm2_5_mean": 5.93,
+          "precip_prob_mean": 39.3,
+          "uv_mean": 8.12,
+          "temp_mean": 26.44,
+          "outdoor_score": 69.9
+        },
+        {
+          "hour": 12,
+          "pm2_5_mean": 5.76,
+          "precip_prob_mean": 54.7,
+          "uv_mean": 6.92,
+          "temp_mean": 26.48,
+          "outdoor_score": 68.9
+        },
+        {
+          "hour": 13,
+          "pm2_5_mean": 5.7,
+          "precip_prob_mean": 67.3,
+          "uv_mean": 5.3,
+          "temp_mean": 26.41,
+          "outdoor_score": 69.4
+        },
+        {
+          "hour": 14,
+          "pm2_5_mean": 5.85,
+          "precip_prob_mean": 74.8,
+          "uv_mean": 3.45,
+          "temp_mean": 25.5,
+          "outdoor_score": 69.4
+        },
+        {
+          "hour": 15,
+          "pm2_5_mean": 6.09,
+          "precip_prob_mean": 79.9,
+          "uv_mean": 1.82,
+          "temp_mean": 24.79,
+          "outdoor_score": 67.8
+        },
+        {
+          "hour": 16,
+          "pm2_5_mean": 6.53,
+          "precip_prob_mean": 80.3,
+          "uv_mean": 0.68,
+          "temp_mean": 23.93,
+          "outdoor_score": 67.1
+        },
+        {
+          "hour": 17,
+          "pm2_5_mean": 7.81,
+          "precip_prob_mean": 72.4,
+          "uv_mean": 0.12,
+          "temp_mean": 22.55,
+          "outdoor_score": 67.7
+        },
+        {
+          "hour": 18,
+          "pm2_5_mean": 9.19,
+          "precip_prob_mean": 59.7,
+          "uv_mean": 0.0,
+          "temp_mean": 20.75,
+          "outdoor_score": 69.7
+        },
+        {
+          "hour": 19,
+          "pm2_5_mean": 15.26,
+          "precip_prob_mean": 48.3,
+          "uv_mean": 0.0,
+          "temp_mean": 20.85,
+          "outdoor_score": 64.9
+        },
+        {
+          "hour": 20,
+          "pm2_5_mean": 16.03,
+          "precip_prob_mean": 40.7,
+          "uv_mean": 0.0,
+          "temp_mean": 20.28,
+          "outdoor_score": 66.2
+        },
+        {
+          "hour": 21,
+          "pm2_5_mean": 15.57,
+          "precip_prob_mean": 34.5,
+          "uv_mean": 0.0,
+          "temp_mean": 19.82,
+          "outdoor_score": 68.7
+        },
+        {
+          "hour": 22,
+          "pm2_5_mean": 15.16,
+          "precip_prob_mean": 30.5,
+          "uv_mean": 0.0,
+          "temp_mean": 19.26,
+          "outdoor_score": 70.4
+        },
+        {
+          "hour": 23,
+          "pm2_5_mean": 14.18,
+          "precip_prob_mean": 29.1,
+          "uv_mean": 0.0,
+          "temp_mean": 18.74,
+          "outdoor_score": 72.1
+        }
+      ]
+    },
+    {
+      "id": "poblado",
+      "name": "El Poblado",
+      "comuna": "14",
+      "comuna_name": "EL POBLADO",
+      "lat": 6.2088,
+      "lon": -75.568,
+      "siata_station_code": 84,
+      "siata_station_note": "Estación SIATA directa en la comuna (I.E. INEM Santa Catalina)",
+      "elevation_m": 1547.0,
+      "pm2_5_mean": 9.88,
+      "pm10_mean": 10.1,
+      "uv_peak_mean": 8.12,
+      "temp_mean": 21.21,
+      "precip_prob_mean": 31.1,
+      "afternoon_precip_prob_mean": 54.2,
+      "afternoon_precip_mean_mm": 0.502,
+      "rain_hours_pct": 31.4,
+      "outdoor_score_mean": 76.2,
+      "ica_colombia": "Buena",
+      "who_2021": "Cumple guía 24 h OMS (≤15 µg/m³)",
+      "who_exceedance_15_pct": 17.26,
+      "ica_distribution_pct": {
+        "buena": 71.41,
+        "aceptable": 28.59
+      },
+      "hourly": [
+        {
+          "hour": 0,
+          "pm2_5_mean": 13.05,
+          "precip_prob_mean": 23.4,
+          "uv_mean": 0.0,
+          "temp_mean": 18.25,
+          "outdoor_score": 75.3
+        },
+        {
+          "hour": 1,
+          "pm2_5_mean": 12.16,
+          "precip_prob_mean": 22.7,
+          "uv_mean": 0.0,
+          "temp_mean": 18.48,
+          "outdoor_score": 76.7
+        },
+        {
+          "hour": 2,
+          "pm2_5_mean": 11.43,
+          "precip_prob_mean": 22.6,
+          "uv_mean": 0.0,
+          "temp_mean": 18.04,
+          "outdoor_score": 77.8
+        },
+        {
+          "hour": 3,
+          "pm2_5_mean": 10.76,
+          "precip_prob_mean": 22.7,
+          "uv_mean": 0.0,
+          "temp_mean": 17.82,
+          "outdoor_score": 78.7
+        },
+        {
+          "hour": 4,
+          "pm2_5_mean": 10.28,
+          "precip_prob_mean": 21.7,
+          "uv_mean": 0.0,
+          "temp_mean": 17.58,
+          "outdoor_score": 79.6
+        },
+        {
+          "hour": 5,
+          "pm2_5_mean": 10.24,
+          "precip_prob_mean": 18.9,
+          "uv_mean": 0.0,
+          "temp_mean": 17.39,
+          "outdoor_score": 80.5
+        },
+        {
+          "hour": 6,
+          "pm2_5_mean": 10.85,
+          "precip_prob_mean": 15.0,
+          "uv_mean": 0.04,
+          "temp_mean": 17.24,
+          "outdoor_score": 80.9
+        },
+        {
+          "hour": 7,
+          "pm2_5_mean": 8.48,
+          "precip_prob_mean": 12.2,
+          "uv_mean": 0.62,
+          "temp_mean": 18.49,
+          "outdoor_score": 84.9
+        },
+        {
+          "hour": 8,
+          "pm2_5_mean": 8.14,
+          "precip_prob_mean": 10.9,
+          "uv_mean": 2.34,
+          "temp_mean": 20.27,
+          "outdoor_score": 85.8
+        },
+        {
+          "hour": 9,
+          "pm2_5_mean": 6.82,
+          "precip_prob_mean": 11.0,
+          "uv_mean": 5.04,
+          "temp_mean": 22.79,
+          "outdoor_score": 87.3
+        },
+        {
+          "hour": 10,
+          "pm2_5_mean": 6.26,
+          "precip_prob_mean": 13.4,
+          "uv_mean": 7.3,
+          "temp_mean": 24.83,
+          "outdoor_score": 80.7
+        },
+        {
+          "hour": 11,
+          "pm2_5_mean": 5.93,
+          "precip_prob_mean": 23.7,
+          "uv_mean": 8.12,
+          "temp_mean": 26.27,
+          "outdoor_score": 74.6
+        },
+        {
+          "hour": 12,
+          "pm2_5_mean": 5.76,
+          "precip_prob_mean": 37.8,
+          "uv_mean": 6.92,
+          "temp_mean": 26.81,
+          "outdoor_score": 73.9
+        },
+        {
+          "hour": 13,
+          "pm2_5_mean": 5.7,
+          "precip_prob_mean": 49.5,
+          "uv_mean": 5.3,
+          "temp_mean": 26.86,
+          "outdoor_score": 74.7
+        },
+        {
+          "hour": 14,
+          "pm2_5_mean": 5.85,
+          "precip_prob_mean": 57.6,
+          "uv_mean": 3.45,
+          "temp_mean": 25.81,
+          "outdoor_score": 74.6
+        },
+        {
+          "hour": 15,
+          "pm2_5_mean": 6.09,
+          "precip_prob_mean": 64.2,
+          "uv_mean": 1.82,
+          "temp_mean": 24.97,
+          "outdoor_score": 72.5
+        },
+        {
+          "hour": 16,
+          "pm2_5_mean": 6.53,
+          "precip_prob_mean": 66.1,
+          "uv_mean": 0.68,
+          "temp_mean": 24.16,
+          "outdoor_score": 71.3
+        },
+        {
+          "hour": 17,
+          "pm2_5_mean": 7.81,
+          "precip_prob_mean": 59.0,
+          "uv_mean": 0.12,
+          "temp_mean": 23.12,
+          "outdoor_score": 71.8
+        },
+        {
+          "hour": 18,
+          "pm2_5_mean": 9.19,
+          "precip_prob_mean": 46.8,
+          "uv_mean": 0.0,
+          "temp_mean": 21.29,
+          "outdoor_score": 73.5
+        },
+        {
+          "hour": 19,
+          "pm2_5_mean": 15.26,
+          "precip_prob_mean": 36.3,
+          "uv_mean": 0.0,
+          "temp_mean": 21.21,
+          "outdoor_score": 68.5
+        },
+        {
+          "hour": 20,
+          "pm2_5_mean": 16.03,
+          "precip_prob_mean": 31.3,
+          "uv_mean": 0.0,
+          "temp_mean": 20.28,
+          "outdoor_score": 68.9
+        },
+        {
+          "hour": 21,
+          "pm2_5_mean": 15.57,
+          "precip_prob_mean": 28.2,
+          "uv_mean": 0.0,
+          "temp_mean": 19.52,
+          "outdoor_score": 70.5
+        },
+        {
+          "hour": 22,
+          "pm2_5_mean": 15.16,
+          "precip_prob_mean": 26.0,
+          "uv_mean": 0.0,
+          "temp_mean": 18.92,
+          "outdoor_score": 71.7
+        },
+        {
+          "hour": 23,
+          "pm2_5_mean": 14.18,
+          "precip_prob_mean": 24.5,
+          "uv_mean": 0.0,
+          "temp_mean": 18.47,
+          "outdoor_score": 73.5
+        }
+      ]
+    }
+  ],
+  "day_of_week_90d": [
+    {
+      "day_index": 0,
+      "day_name": "Lunes",
+      "is_weekend": false,
+      "pm2_5_mean": 10.7,
+      "precip_prob_mean": 35.6,
+      "afternoon_precip_prob_mean": 58.1,
+      "afternoon_precip_mean_mm": 0.494,
+      "afternoon_rain_hours_pct": 50.9,
+      "temp_mean": 21.3,
+      "outdoor_score_mean": 73.7
+    },
+    {
+      "day_index": 1,
+      "day_name": "Martes",
+      "is_weekend": false,
+      "pm2_5_mean": 10.37,
+      "precip_prob_mean": 32.7,
+      "afternoon_precip_prob_mean": 56.9,
+      "afternoon_precip_mean_mm": 0.547,
+      "afternoon_rain_hours_pct": 54.4,
+      "temp_mean": 21.35,
+      "outdoor_score_mean": 74.8
+    },
+    {
+      "day_index": 2,
+      "day_name": "Miércoles",
+      "is_weekend": false,
+      "pm2_5_mean": 10.68,
+      "precip_prob_mean": 40.7,
+      "afternoon_precip_prob_mean": 62.9,
+      "afternoon_precip_mean_mm": 0.53,
+      "afternoon_rain_hours_pct": 59.7,
+      "temp_mean": 21.14,
+      "outdoor_score_mean": 72.4
+    },
+    {
+      "day_index": 3,
+      "day_name": "Jueves",
+      "is_weekend": false,
+      "pm2_5_mean": 9.43,
+      "precip_prob_mean": 34.7,
+      "afternoon_precip_prob_mean": 63.0,
+      "afternoon_precip_mean_mm": 0.615,
+      "afternoon_rain_hours_pct": 64.1,
+      "temp_mean": 21.52,
+      "outdoor_score_mean": 75.5
+    },
+    {
+      "day_index": 4,
+      "day_name": "Viernes",
+      "is_weekend": false,
+      "pm2_5_mean": 9.09,
+      "precip_prob_mean": 40.9,
+      "afternoon_precip_prob_mean": 65.5,
+      "afternoon_precip_mean_mm": 0.569,
+      "afternoon_rain_hours_pct": 67.2,
+      "temp_mean": 21.34,
+      "outdoor_score_mean": 74.3
+    },
+    {
+      "day_index": 5,
+      "day_name": "Sábado",
+      "is_weekend": true,
+      "pm2_5_mean": 9.31,
+      "precip_prob_mean": 40.0,
+      "afternoon_precip_prob_mean": 60.5,
+      "afternoon_precip_mean_mm": 0.323,
+      "afternoon_rain_hours_pct": 49.8,
+      "temp_mean": 21.22,
+      "outdoor_score_mean": 74.4
+    },
+    {
+      "day_index": 6,
+      "day_name": "Domingo",
+      "is_weekend": true,
+      "pm2_5_mean": 9.61,
+      "precip_prob_mean": 38.7,
+      "afternoon_precip_prob_mean": 64.4,
+      "afternoon_precip_mean_mm": 0.622,
+      "afternoon_rain_hours_pct": 56.4,
+      "temp_mean": 21.26,
+      "outdoor_score_mean": 74.4
+    }
+  ],
+  "weekday_vs_weekend_90d": {
+    "weekday": {
+      "label": "Entre semana (Lun–Vie)",
+      "pm2_5_mean": 10.05,
+      "pm10_mean": 10.27,
+      "precip_prob_mean": 36.9,
+      "rain_hours_pct": 32.8,
+      "temp_mean": 21.33,
+      "outdoor_score_mean": 74.1,
+      "ica_colombia": "Buena"
+    },
+    "weekend": {
+      "label": "Fin de semana (Sáb–Dom)",
+      "pm2_5_mean": 9.46,
+      "pm10_mean": 9.68,
+      "precip_prob_mean": 39.4,
+      "rain_hours_pct": 31.7,
+      "temp_mean": 21.24,
+      "outdoor_score_mean": 74.4,
+      "ica_colombia": "Buena"
+    }
+  },
+  "siata_medellin": {
+    "hourly_pm2_5": [
+      {
+        "hour": 0,
+        "label": "00:00",
+        "pm2_5_mean": 20.96,
+        "ica_colombia": "Aceptable"
+      },
+      {
+        "hour": 1,
+        "label": "01:00",
+        "pm2_5_mean": 20.75,
+        "ica_colombia": "Aceptable"
+      },
+      {
+        "hour": 2,
+        "label": "02:00",
+        "pm2_5_mean": 20.07,
+        "ica_colombia": "Aceptable"
+      },
+      {
+        "hour": 3,
+        "label": "03:00",
+        "pm2_5_mean": 19.61,
+        "ica_colombia": "Aceptable"
+      },
+      {
+        "hour": 4,
+        "label": "04:00",
+        "pm2_5_mean": 19.52,
+        "ica_colombia": "Aceptable"
+      },
+      {
+        "hour": 5,
+        "label": "05:00",
+        "pm2_5_mean": 20.15,
+        "ica_colombia": "Aceptable"
+      },
+      {
+        "hour": 6,
+        "label": "06:00",
+        "pm2_5_mean": 22.13,
+        "ica_colombia": "Aceptable"
+      },
+      {
+        "hour": 7,
+        "label": "07:00",
+        "pm2_5_mean": 24.8,
+        "ica_colombia": "Aceptable"
+      },
+      {
+        "hour": 8,
+        "label": "08:00",
+        "pm2_5_mean": 26.89,
+        "ica_colombia": "Aceptable"
+      },
+      {
+        "hour": 9,
+        "label": "09:00",
+        "pm2_5_mean": 28.71,
+        "ica_colombia": "Aceptable"
+      },
+      {
+        "hour": 10,
+        "label": "10:00",
+        "pm2_5_mean": 26.32,
+        "ica_colombia": "Aceptable"
+      },
+      {
+        "hour": 11,
+        "label": "11:00",
+        "pm2_5_mean": 22.85,
+        "ica_colombia": "Aceptable"
+      },
+      {
+        "hour": 12,
+        "label": "12:00",
+        "pm2_5_mean": 20.14,
+        "ica_colombia": "Aceptable"
+      },
+      {
+        "hour": 13,
+        "label": "13:00",
+        "pm2_5_mean": 18.01,
+        "ica_colombia": "Aceptable"
+      },
+      {
+        "hour": 14,
+        "label": "14:00",
+        "pm2_5_mean": 16.74,
+        "ica_colombia": "Aceptable"
+      },
+      {
+        "hour": 15,
+        "label": "15:00",
+        "pm2_5_mean": 15.03,
+        "ica_colombia": "Aceptable"
+      },
+      {
+        "hour": 16,
+        "label": "16:00",
+        "pm2_5_mean": 14.04,
+        "ica_colombia": "Aceptable"
+      },
+      {
+        "hour": 17,
+        "label": "17:00",
+        "pm2_5_mean": 13.77,
+        "ica_colombia": "Aceptable"
+      },
+      {
+        "hour": 18,
+        "label": "18:00",
+        "pm2_5_mean": 15.01,
+        "ica_colombia": "Aceptable"
+      },
+      {
+        "hour": 19,
+        "label": "19:00",
+        "pm2_5_mean": 16.33,
+        "ica_colombia": "Aceptable"
+      },
+      {
+        "hour": 20,
+        "label": "20:00",
+        "pm2_5_mean": 18.94,
+        "ica_colombia": "Aceptable"
+      },
+      {
+        "hour": 21,
+        "label": "21:00",
+        "pm2_5_mean": 20.87,
+        "ica_colombia": "Aceptable"
+      },
+      {
+        "hour": 22,
+        "label": "22:00",
+        "pm2_5_mean": 21.22,
+        "ica_colombia": "Aceptable"
+      },
+      {
+        "hour": 23,
+        "label": "23:00",
+        "pm2_5_mean": 20.95,
+        "ica_colombia": "Aceptable"
+      }
+    ],
+    "stations": [
+      {
+        "code": 12,
+        "name": "Estación Tráfico Centro",
+        "short_name": "Tráfico Centro",
+        "zone_label": "Centro / La Candelaria",
+        "lat": 6.25256,
+        "lon": -75.56958,
+        "valid_hours": 8145,
+        "pm2_5_mean": 26.81,
+        "pm2_5_median": 25.0,
+        "pm2_5_p95": 51.0,
+        "weekday_mean": 27.47,
+        "weekend_mean": 25.15,
+        "ica_colombia": "Aceptable",
+        "who_2021": "Supera guía 24 h OMS (>15 µg/m³)",
+        "who_exceedance_15_pct": 81.9,
+        "ica_distribution_pct": {
+          "aceptable": 69.9,
+          "buena": 11.4,
+          "sensibles": 15.8,
+          "danina": 2.9
+        },
+        "hourly_pm2_5": [
+          {
+            "hour": 0,
+            "pm2_5_mean": 26.82
+          },
+          {
+            "hour": 1,
+            "pm2_5_mean": 25.99
+          },
+          {
+            "hour": 2,
+            "pm2_5_mean": 24.86
+          },
+          {
+            "hour": 3,
+            "pm2_5_mean": 22.97
+          },
+          {
+            "hour": 4,
+            "pm2_5_mean": 23.12
+          },
+          {
+            "hour": 5,
+            "pm2_5_mean": 24.42
+          },
+          {
+            "hour": 6,
+            "pm2_5_mean": 29.87
+          },
+          {
+            "hour": 7,
+            "pm2_5_mean": 34.6
+          },
+          {
+            "hour": 8,
+            "pm2_5_mean": 35.46
+          },
+          {
+            "hour": 9,
+            "pm2_5_mean": 34.63
+          },
+          {
+            "hour": 10,
+            "pm2_5_mean": 31.78
+          },
+          {
+            "hour": 11,
+            "pm2_5_mean": 30.14
+          },
+          {
+            "hour": 12,
+            "pm2_5_mean": 28.64
+          },
+          {
+            "hour": 13,
+            "pm2_5_mean": 26.35
+          },
+          {
+            "hour": 14,
+            "pm2_5_mean": 23.77
+          },
+          {
+            "hour": 15,
+            "pm2_5_mean": 22.08
+          },
+          {
+            "hour": 16,
+            "pm2_5_mean": 21.38
+          },
+          {
+            "hour": 17,
+            "pm2_5_mean": 20.59
+          },
+          {
+            "hour": 18,
+            "pm2_5_mean": 22.15
+          },
+          {
+            "hour": 19,
+            "pm2_5_mean": 24.36
+          },
+          {
+            "hour": 20,
+            "pm2_5_mean": 26.19
+          },
+          {
+            "hour": 21,
+            "pm2_5_mean": 28.39
+          },
+          {
+            "hour": 22,
+            "pm2_5_mean": 27.95
+          },
+          {
+            "hour": 23,
+            "pm2_5_mean": 26.94
+          }
+        ]
+      },
+      {
+        "code": 79,
+        "name": "Medellín, Altavista - I.E. Pedro Octavio Amado",
+        "short_name": "Altavista",
+        "zone_label": "Altavista (Suroccidente)",
+        "lat": 6.22189,
+        "lon": -75.6106,
+        "valid_hours": 7930,
+        "pm2_5_mean": 22.01,
+        "pm2_5_median": 20.23,
+        "pm2_5_p95": 44.05,
+        "weekday_mean": 22.58,
+        "weekend_mean": 20.54,
+        "ica_colombia": "Aceptable",
+        "who_2021": "Supera guía 24 h OMS (>15 µg/m³)",
+        "who_exceedance_15_pct": 71.1,
+        "ica_distribution_pct": {
+          "aceptable": 69.6,
+          "buena": 19.4,
+          "sensibles": 9.8,
+          "danina": 1.1
+        },
+        "hourly_pm2_5": [
+          {
+            "hour": 0,
+            "pm2_5_mean": 21.29
+          },
+          {
+            "hour": 1,
+            "pm2_5_mean": 20.79
+          },
+          {
+            "hour": 2,
+            "pm2_5_mean": 20.56
+          },
+          {
+            "hour": 3,
+            "pm2_5_mean": 19.57
+          },
+          {
+            "hour": 4,
+            "pm2_5_mean": 19.73
+          },
+          {
+            "hour": 5,
+            "pm2_5_mean": 20.22
+          },
+          {
+            "hour": 6,
+            "pm2_5_mean": 22.48
+          },
+          {
+            "hour": 7,
+            "pm2_5_mean": 28.07
+          },
+          {
+            "hour": 8,
+            "pm2_5_mean": 34.91
+          },
+          {
+            "hour": 9,
+            "pm2_5_mean": 36.05
+          },
+          {
+            "hour": 10,
+            "pm2_5_mean": 31.56
+          },
+          {
+            "hour": 11,
+            "pm2_5_mean": 26.12
+          },
+          {
+            "hour": 12,
+            "pm2_5_mean": 22.23
+          },
+          {
+            "hour": 13,
+            "pm2_5_mean": 20.22
+          },
+          {
+            "hour": 14,
+            "pm2_5_mean": 17.59
+          },
+          {
+            "hour": 15,
+            "pm2_5_mean": 14.8
+          },
+          {
+            "hour": 16,
+            "pm2_5_mean": 13.8
+          },
+          {
+            "hour": 17,
+            "pm2_5_mean": 13.1
+          },
+          {
+            "hour": 18,
+            "pm2_5_mean": 14.03
+          },
+          {
+            "hour": 19,
+            "pm2_5_mean": 16.54
+          },
+          {
+            "hour": 20,
+            "pm2_5_mean": 20.17
+          },
+          {
+            "hour": 21,
+            "pm2_5_mean": 22.11
+          },
+          {
+            "hour": 22,
+            "pm2_5_mean": 22.8
+          },
+          {
+            "hour": 23,
+            "pm2_5_mean": 21.89
+          }
+        ]
+      },
+      {
+        "code": 83,
+        "name": "Medellin, Belén - I.E Pedro Justo Berrio",
+        "short_name": "Belén",
+        "zone_label": "Belén",
+        "lat": 6.23723,
+        "lon": -75.61047,
+        "valid_hours": 8364,
+        "pm2_5_mean": 20.81,
+        "pm2_5_median": 19.21,
+        "pm2_5_p95": 42.99,
+        "weekday_mean": 21.38,
+        "weekend_mean": 19.41,
+        "ica_colombia": "Aceptable",
+        "who_2021": "Supera guía 24 h OMS (>15 µg/m³)",
+        "who_exceedance_15_pct": 62.6,
+        "ica_distribution_pct": {
+          "aceptable": 62.1,
+          "buena": 27.1,
+          "sensibles": 9.9,
+          "danina": 0.9
+        },
+        "hourly_pm2_5": [
+          {
+            "hour": 0,
+            "pm2_5_mean": 22.97
+          },
+          {
+            "hour": 1,
+            "pm2_5_mean": 24.09
+          },
+          {
+            "hour": 2,
+            "pm2_5_mean": 24.28
+          },
+          {
+            "hour": 3,
+            "pm2_5_mean": 25.84
+          },
+          {
+            "hour": 4,
+            "pm2_5_mean": 26.05
+          },
+          {
+            "hour": 5,
+            "pm2_5_mean": 26.86
+          },
+          {
+            "hour": 6,
+            "pm2_5_mean": 28.36
+          },
+          {
+            "hour": 7,
+            "pm2_5_mean": 30.97
+          },
+          {
+            "hour": 8,
+            "pm2_5_mean": 27.24
+          },
+          {
+            "hour": 9,
+            "pm2_5_mean": 25.8
+          },
+          {
+            "hour": 10,
+            "pm2_5_mean": 22.74
+          },
+          {
+            "hour": 11,
+            "pm2_5_mean": 20.01
+          },
+          {
+            "hour": 12,
+            "pm2_5_mean": 17.26
+          },
+          {
+            "hour": 13,
+            "pm2_5_mean": 14.28
+          },
+          {
+            "hour": 14,
+            "pm2_5_mean": 14.72
+          },
+          {
+            "hour": 15,
+            "pm2_5_mean": 13.16
+          },
+          {
+            "hour": 16,
+            "pm2_5_mean": 11.81
+          },
+          {
+            "hour": 17,
+            "pm2_5_mean": 11.59
+          },
+          {
+            "hour": 18,
+            "pm2_5_mean": 12.91
+          },
+          {
+            "hour": 19,
+            "pm2_5_mean": 15.21
+          },
+          {
+            "hour": 20,
+            "pm2_5_mean": 18.54
+          },
+          {
+            "hour": 21,
+            "pm2_5_mean": 20.69
+          },
+          {
+            "hour": 22,
+            "pm2_5_mean": 20.07
+          },
+          {
+            "hour": 23,
+            "pm2_5_mean": 21.11
+          }
+        ]
+      },
+      {
+        "code": 86,
+        "name": "Medellín, Aranjuez - I.E Ciro Mendia",
+        "short_name": "Aranjuez",
+        "zone_label": "Aranjuez / Norte",
+        "lat": 6.29048,
+        "lon": -75.55552,
+        "valid_hours": 8235,
+        "pm2_5_mean": 19.26,
+        "pm2_5_median": 17.69,
+        "pm2_5_p95": 38.65,
+        "weekday_mean": 19.58,
+        "weekend_mean": 18.44,
+        "ica_colombia": "Aceptable",
+        "who_2021": "Supera guía 24 h OMS (>15 µg/m³)",
+        "who_exceedance_15_pct": 63.0,
+        "ica_distribution_pct": {
+          "buena": 24.4,
+          "aceptable": 69.3,
+          "sensibles": 5.9,
+          "danina": 0.4
+        },
+        "hourly_pm2_5": [
+          {
+            "hour": 0,
+            "pm2_5_mean": 20.27
+          },
+          {
+            "hour": 1,
+            "pm2_5_mean": 19.91
+          },
+          {
+            "hour": 2,
+            "pm2_5_mean": 18.91
+          },
+          {
+            "hour": 3,
+            "pm2_5_mean": 18.28
+          },
+          {
+            "hour": 4,
+            "pm2_5_mean": 18.1
+          },
+          {
+            "hour": 5,
+            "pm2_5_mean": 19.47
+          },
+          {
+            "hour": 6,
+            "pm2_5_mean": 22.65
+          },
+          {
+            "hour": 7,
+            "pm2_5_mean": 25.25
+          },
+          {
+            "hour": 8,
+            "pm2_5_mean": 24.99
+          },
+          {
+            "hour": 9,
+            "pm2_5_mean": 24.92
+          },
+          {
+            "hour": 10,
+            "pm2_5_mean": 23.14
+          },
+          {
+            "hour": 11,
+            "pm2_5_mean": 19.38
+          },
+          {
+            "hour": 12,
+            "pm2_5_mean": 17.11
+          },
+          {
+            "hour": 13,
+            "pm2_5_mean": 15.31
+          },
+          {
+            "hour": 14,
+            "pm2_5_mean": 14.74
+          },
+          {
+            "hour": 15,
+            "pm2_5_mean": 13.88
+          },
+          {
+            "hour": 16,
+            "pm2_5_mean": 13.21
+          },
+          {
+            "hour": 17,
+            "pm2_5_mean": 14.11
+          },
+          {
+            "hour": 18,
+            "pm2_5_mean": 15.07
+          },
+          {
+            "hour": 19,
+            "pm2_5_mean": 17.38
+          },
+          {
+            "hour": 20,
+            "pm2_5_mean": 20.07
+          },
+          {
+            "hour": 21,
+            "pm2_5_mean": 21.37
+          },
+          {
+            "hour": 22,
+            "pm2_5_mean": 21.85
+          },
+          {
+            "hour": 23,
+            "pm2_5_mean": 21.25
+          }
+        ]
+      },
+      {
+        "code": 84,
+        "name": "Medellín, El Poblado - I.E INEM sede Santa Catalina",
+        "short_name": "El Poblado (INEM)",
+        "zone_label": "El Poblado",
+        "lat": 6.19987,
+        "lon": -75.56095,
+        "valid_hours": 8238,
+        "pm2_5_mean": 18.69,
+        "pm2_5_median": 16.99,
+        "pm2_5_p95": 37.48,
+        "weekday_mean": 18.97,
+        "weekend_mean": 17.97,
+        "ica_colombia": "Aceptable",
+        "who_2021": "Supera guía 24 h OMS (>15 µg/m³)",
+        "who_exceedance_15_pct": 58.0,
+        "ica_distribution_pct": {
+          "buena": 27.4,
+          "aceptable": 67.2,
+          "sensibles": 5.1,
+          "danina": 0.3,
+          "muy_danina": 0.0
+        },
+        "hourly_pm2_5": [
+          {
+            "hour": 0,
+            "pm2_5_mean": 20.14
+          },
+          {
+            "hour": 1,
+            "pm2_5_mean": 20.64
+          },
+          {
+            "hour": 2,
+            "pm2_5_mean": 19.46
+          },
+          {
+            "hour": 3,
+            "pm2_5_mean": 19.41
+          },
+          {
+            "hour": 4,
+            "pm2_5_mean": 18.57
+          },
+          {
+            "hour": 5,
+            "pm2_5_mean": 18.23
+          },
+          {
+            "hour": 6,
+            "pm2_5_mean": 18.43
+          },
+          {
+            "hour": 7,
+            "pm2_5_mean": 19.98
+          },
+          {
+            "hour": 8,
+            "pm2_5_mean": 21.9
+          },
+          {
+            "hour": 9,
+            "pm2_5_mean": 26.66
+          },
+          {
+            "hour": 10,
+            "pm2_5_mean": 26.12
+          },
+          {
+            "hour": 11,
+            "pm2_5_mean": 23.13
+          },
+          {
+            "hour": 12,
+            "pm2_5_mean": 20.11
+          },
+          {
+            "hour": 13,
+            "pm2_5_mean": 17.93
+          },
+          {
+            "hour": 14,
+            "pm2_5_mean": 16.03
+          },
+          {
+            "hour": 15,
+            "pm2_5_mean": 14.15
+          },
+          {
+            "hour": 16,
+            "pm2_5_mean": 12.86
+          },
+          {
+            "hour": 17,
+            "pm2_5_mean": 12.46
+          },
+          {
+            "hour": 18,
+            "pm2_5_mean": 13.36
+          },
+          {
+            "hour": 19,
+            "pm2_5_mean": 13.61
+          },
+          {
+            "hour": 20,
+            "pm2_5_mean": 16.08
+          },
+          {
+            "hour": 21,
+            "pm2_5_mean": 18.71
+          },
+          {
+            "hour": 22,
+            "pm2_5_mean": 20.1
+          },
+          {
+            "hour": 23,
+            "pm2_5_mean": 19.97
+          }
+        ]
+      },
+      {
+        "code": 85,
+        "name": "Medellín, San Cristobal - Parque Biblioteca Fernando Botero",
+        "short_name": "San Cristóbal",
+        "zone_label": "San Cristóbal (Noroccidente)",
+        "lat": 6.27785,
+        "lon": -75.63643,
+        "valid_hours": 8265,
+        "pm2_5_mean": 17.27,
+        "pm2_5_median": 15.82,
+        "pm2_5_p95": 34.97,
+        "weekday_mean": 17.52,
+        "weekend_mean": 16.66,
+        "ica_colombia": "Aceptable",
+        "who_2021": "Supera guía 24 h OMS (>15 µg/m³)",
+        "who_exceedance_15_pct": 52.5,
+        "ica_distribution_pct": {
+          "buena": 29.3,
+          "aceptable": 67.2,
+          "sensibles": 3.5,
+          "danina": 0.1
+        },
+        "hourly_pm2_5": [
+          {
+            "hour": 0,
+            "pm2_5_mean": 17.04
+          },
+          {
+            "hour": 1,
+            "pm2_5_mean": 16.24
+          },
+          {
+            "hour": 2,
+            "pm2_5_mean": 15.09
+          },
+          {
+            "hour": 3,
+            "pm2_5_mean": 14.94
+          },
+          {
+            "hour": 4,
+            "pm2_5_mean": 15.05
+          },
+          {
+            "hour": 5,
+            "pm2_5_mean": 16.08
+          },
+          {
+            "hour": 6,
+            "pm2_5_mean": 17.29
+          },
+          {
+            "hour": 7,
+            "pm2_5_mean": 17.57
+          },
+          {
+            "hour": 8,
+            "pm2_5_mean": 22.45
+          },
+          {
+            "hour": 9,
+            "pm2_5_mean": 26.0
+          },
+          {
+            "hour": 10,
+            "pm2_5_mean": 24.18
+          },
+          {
+            "hour": 11,
+            "pm2_5_mean": 20.84
+          },
+          {
+            "hour": 12,
+            "pm2_5_mean": 18.31
+          },
+          {
+            "hour": 13,
+            "pm2_5_mean": 16.55
+          },
+          {
+            "hour": 14,
+            "pm2_5_mean": 15.92
+          },
+          {
+            "hour": 15,
+            "pm2_5_mean": 14.03
+          },
+          {
+            "hour": 16,
+            "pm2_5_mean": 13.61
+          },
+          {
+            "hour": 17,
+            "pm2_5_mean": 13.19
+          },
+          {
+            "hour": 18,
+            "pm2_5_mean": 14.1
+          },
+          {
+            "hour": 19,
+            "pm2_5_mean": 14.24
+          },
+          {
+            "hour": 20,
+            "pm2_5_mean": 16.77
+          },
+          {
+            "hour": 21,
+            "pm2_5_mean": 18.13
+          },
+          {
+            "hour": 22,
+            "pm2_5_mean": 18.3
+          },
+          {
+            "hour": 23,
+            "pm2_5_mean": 17.87
+          }
+        ]
+      },
+      {
+        "code": 80,
+        "name": "Medellín, Villahermosa - Planta de producción de agua potable EPM",
+        "short_name": "Villahermosa (EPM)",
+        "zone_label": "Villahermosa (Centroriente)",
+        "lat": 6.25891,
+        "lon": -75.54826,
+        "valid_hours": 8101,
+        "pm2_5_mean": 17.04,
+        "pm2_5_median": 15.47,
+        "pm2_5_p95": 35.88,
+        "weekday_mean": 17.14,
+        "weekend_mean": 16.78,
+        "ica_colombia": "Aceptable",
+        "who_2021": "Supera guía 24 h OMS (>15 µg/m³)",
+        "who_exceedance_15_pct": 51.4,
+        "ica_distribution_pct": {
+          "buena": 33.8,
+          "aceptable": 62.0,
+          "danina": 0.3,
+          "sensibles": 4.0
+        },
+        "hourly_pm2_5": [
+          {
+            "hour": 0,
+            "pm2_5_mean": 18.19
+          },
+          {
+            "hour": 1,
+            "pm2_5_mean": 17.88
+          },
+          {
+            "hour": 2,
+            "pm2_5_mean": 17.45
+          },
+          {
+            "hour": 3,
+            "pm2_5_mean": 16.28
+          },
+          {
+            "hour": 4,
+            "pm2_5_mean": 16.01
+          },
+          {
+            "hour": 5,
+            "pm2_5_mean": 15.81
+          },
+          {
+            "hour": 6,
+            "pm2_5_mean": 15.92
+          },
+          {
+            "hour": 7,
+            "pm2_5_mean": 17.41
+          },
+          {
+            "hour": 8,
+            "pm2_5_mean": 21.35
+          },
+          {
+            "hour": 9,
+            "pm2_5_mean": 27.19
+          },
+          {
+            "hour": 10,
+            "pm2_5_mean": 25.14
+          },
+          {
+            "hour": 11,
+            "pm2_5_mean": 20.71
+          },
+          {
+            "hour": 12,
+            "pm2_5_mean": 17.41
+          },
+          {
+            "hour": 13,
+            "pm2_5_mean": 15.48
+          },
+          {
+            "hour": 14,
+            "pm2_5_mean": 14.35
+          },
+          {
+            "hour": 15,
+            "pm2_5_mean": 12.73
+          },
+          {
+            "hour": 16,
+            "pm2_5_mean": 11.25
+          },
+          {
+            "hour": 17,
+            "pm2_5_mean": 10.5
+          },
+          {
+            "hour": 18,
+            "pm2_5_mean": 12.27
+          },
+          {
+            "hour": 19,
+            "pm2_5_mean": 12.45
+          },
+          {
+            "hour": 20,
+            "pm2_5_mean": 14.96
+          },
+          {
+            "hour": 21,
+            "pm2_5_mean": 16.96
+          },
+          {
+            "hour": 22,
+            "pm2_5_mean": 17.81
+          },
+          {
+            "hour": 23,
+            "pm2_5_mean": 17.81
+          }
+        ]
+      }
+    ]
+  }
+}

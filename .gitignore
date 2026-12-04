@@ -1,0 +1,34 @@
+# Dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+
+# Next.js build output
+/.next/
+/out/
+/build
+
+# Environment files & secrets (never commit!)
+.env
+.env*
+!.env.example
+
+# Vercel
+.vercel
+
+# TypeScript / Next generated
+*.tsbuildinfo
+next-env.d.ts
+
+# Python cache
+__pycache__/
+*.py[cod]
+.cache/
+
+# OS & logs
+.DS_Store
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+Reto-Datos-Abiertos-MVP-con-IA_UNAL.pdf

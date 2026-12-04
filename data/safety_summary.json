@@ -1,0 +1,3771 @@
+{
+  "metadata": {
+    "generated_at_utc": "2026-12-04T00:13:07Z",
+    "is_realtime_alert": false,
+    "disclaimer": "Perfil histórico relativo por comuna y franja horaria basado en datos abiertos oficiales con rezago institucional. No representa una alerta de seguridad en tiempo real.",
+    "privacy_compliance": {
+      "law": "Ley 1581 de 2012 (Colombia)",
+      "aggregation_level": "Exclusivamente por comuna/zona y franja horaria (o bloque horario). Cero datos personales, direcciones exactas ni coordenadas puntuales.",
+      "suppression_rule": "Todo conteo entre 1 y 4 se suprime y se reporta como '< 5 (suprimido por privacidad)'.",
+      "dropped_sensitive_columns": {
+        "hurto_a_persona": [
+          "latitud",
+          "longitud",
+          "sexo",
+          "edad",
+          "estado_civil",
+          "grupo_actor",
+          "parentesco",
+          "ocupacion",
+          "discapacidad",
+          "grupo_especial",
+          "nivel_academico",
+          "testigo",
+          "nombre_barrio",
+          "codigo_barrio",
+          "sede_receptora"
+        ],
+        "victimas_incidentes_viales": [
+          "Direccion_incidente",
+          "Radicado",
+          "Latitud",
+          "Longitud",
+          "Sexo",
+          "Edad",
+          "Grupo_edad",
+          "Barrio"
+        ]
+      },
+      "suppressed_cells_audit": {
+        "zone_franja_hurto": 0,
+        "zone_franja_vial": 0,
+        "zone_hour_hurto": 0,
+        "zone_hour_vial": 20,
+        "modalidad_cells": 0
+      }
+    },
+    "methodology": {
+      "benchmark_universe": "24 celdas del MVP (6 zonas representativas × 4 franjas de 6 h), con percentil de referencia sobre las 64 celdas urbanas de Medellín (16 comunas × 4 franjas).",
+      "risk_formula": "Índice relativo 0–100 = 0.70 × percentil (en 24 celdas) de hurto a persona en caminata (2021-12 a 2023-11) + 0.30 × percentil (en 24 celdas) de víctimas peatones en incidentes viales (2019-10 a 2021-09). Clasificación por terciles reales de las 24 celdas: Bajo (< P33.3), Medio (P33.3–P66.6), Alto (≥ P66.7).",
+      "mvp_24cells_terciles_24m": {
+        "hurto_p33": 899.0,
+        "hurto_p67": 1637.0,
+        "vial_p33": 79.7,
+        "vial_p67": 120.7
+      },
+      "city_64cells_terciles_24m": {
+        "hurto_p33": 410.0,
+        "hurto_p67": 748.0,
+        "vial_p33": 57.0,
+        "vial_p67": 101.0
+      }
+    },
+    "sources": [
+      {
+        "id": "medata_hurto_persona",
+        "name": "MEData — Hurto a persona (Secretaría de Seguridad y Convivencia, Alcaldía de Medellín)",
+        "dataset_id": "1-027-23-000011",
+        "url": "https://medata.app.medellin.gov.co/sites/default/files/distribution/1-027-23-000011/hurto_a_persona.csv",
+        "license": "CC BY-SA 4.0",
+        "raw_range": "2003-01-01 a 2023-11-30",
+        "analysis_window": "2021-12-01 a 2023-11-30 (24 meses recientes)",
+        "cutoff_date": "2023-11-30"
+      },
+      {
+        "id": "medata_victimas_viales",
+        "name": "MEData — Víctimas en Incidentes viales (Secretaría de Movilidad, Alcaldía de Medellín)",
+        "dataset_id": "1-023-25-000360",
+        "url": "https://medata.app.medellin.gov.co/sites/default/files/distribution/1-023-25-000360/Mede_Victimas_inci.csv",
+        "license": "CC BY-SA 4.0",
+        "raw_range": "2014-01-01 a 2021-09-30",
+        "analysis_window": "2019-10-01 a 2021-09-30 (24 meses recientes)",
+        "cutoff_date": "2021-09-30"
+      }
+    ]
+  },
+  "profiling": {
+    "hurto_a_persona": {
+      "total_rows_raw": 326489,
+      "null_fecha": 0,
+      "null_or_non_urban_comuna": 6513,
+      "min_date_raw": "2003-01-01",
+      "max_date_raw": "2023-11-30",
+      "recent_window_start": "2021-12-01",
+      "recent_window_end": "2023-11-30",
+      "recent_window_months": 24,
+      "recent_urban_all_cases": 63560,
+      "recent_urban_walking_cases": 53297
+    },
+    "victimas_viales_peaton": {
+      "total_rows_raw": 1048317,
+      "empty_excel_padding_rows": 812474,
+      "non_empty_rows": 235843,
+      "null_or_non_urban_comuna_recent": 692,
+      "min_date_raw": "2014-01-01",
+      "max_date_raw": "2021-09-30",
+      "recent_window_start": "2019-10-01",
+      "recent_window_end": "2021-09-30",
+      "recent_window_months": 24,
+      "recent_urban_pedestrian_victims": 6015,
+      "recent_urban_pedestrian_fatal": 159
+    }
+  },
+  "franjas_definition": [
+    {
+      "id": "madrugada",
+      "label": "Madrugada",
+      "hours_label": "00:00–05:59",
+      "start_hour": 0,
+      "end_hour": 5
+    },
+    {
+      "id": "manana",
+      "label": "Mañana",
+      "hours_label": "06:00–11:59",
+      "start_hour": 6,
+      "end_hour": 11
+    },
+    {
+      "id": "tarde",
+      "label": "Tarde",
+      "hours_label": "12:00–17:59",
+      "start_hour": 12,
+      "end_hour": 17
+    },
+    {
+      "id": "noche",
+      "label": "Noche",
+      "hours_label": "18:00–23:59",
+      "start_hour": 18,
+      "end_hour": 23
+    }
+  ],
+  "city_franjas": [
+    {
+      "franja_id": "madrugada",
+      "label": "Madrugada",
+      "hours_label": "00:00–05:59",
+      "hurto_caminata_count": 12787,
+      "hurto_caminata_share_pct": 24.0,
+      "vial_peaton_count": 421,
+      "vial_peaton_share_pct": 7.0
+    },
+    {
+      "franja_id": "manana",
+      "label": "Mañana",
+      "hours_label": "06:00–11:59",
+      "hurto_caminata_count": 13540,
+      "hurto_caminata_share_pct": 25.4,
+      "vial_peaton_count": 1524,
+      "vial_peaton_share_pct": 25.3
+    },
+    {
+      "franja_id": "tarde",
+      "label": "Tarde",
+      "hours_label": "12:00–17:59",
+      "hurto_caminata_count": 12741,
+      "hurto_caminata_share_pct": 23.9,
+      "vial_peaton_count": 2289,
+      "vial_peaton_share_pct": 38.1
+    },
+    {
+      "franja_id": "noche",
+      "label": "Noche",
+      "hours_label": "18:00–23:59",
+      "hurto_caminata_count": 14229,
+      "hurto_caminata_share_pct": 26.7,
+      "vial_peaton_count": 1781,
+      "vial_peaton_share_pct": 29.6
+    }
+  ],
+  "findings": {
+    "peak_hurto_hour": {
+      "hour": 20,
+      "label": "20:00",
+      "count_24m": 2836
+    },
+    "lowest_hurto_hour": {
+      "hour": 12,
+      "label": "12:00",
+      "count_24m": 1656
+    },
+    "peak_vial_hour": {
+      "hour": 18,
+      "label": "18:00",
+      "count_24m": 458
+    },
+    "air_vs_safety_collision": {
+      "siata_cleanest_hour": "17:00",
+      "open_meteo_best_combined_hour": "09:00",
+      "open_meteo_cleanest_pm25_hour": "13:00",
+      "hurto_at_09h": 2148,
+      "hurto_at_13h": 1996,
+      "hurto_at_17h": 2287,
+      "hurto_17h_vs_09h_diff_pct": 6.5,
+      "vial_at_09h": 238,
+      "vial_at_17h": 423,
+      "vial_17h_vs_09h_diff_pct": 77.7,
+      "summary": "La hora con aire más limpio en estaciones SIATA (17:00, -52.0% PM2.5) coincide con el ascenso de incidentes en vía: registra +6.5% más hurtos caminando (2287 vs. 2148) y +77.7% más peatones lesionados (423 vs. 238) que las 09:00 (mejor hora combinada Open-Meteo)."
+    },
+    "franja_shares_city": {
+      "madrugada": {
+        "franja_id": "madrugada",
+        "label": "Madrugada",
+        "hours_label": "00:00–05:59",
+        "hurto_caminata_count": 12787,
+        "hurto_caminata_share_pct": 24.0,
+        "vial_peaton_count": 421,
+        "vial_peaton_share_pct": 7.0
+      },
+      "manana": {
+        "franja_id": "manana",
+        "label": "Mañana",
+        "hours_label": "06:00–11:59",
+        "hurto_caminata_count": 13540,
+        "hurto_caminata_share_pct": 25.4,
+        "vial_peaton_count": 1524,
+        "vial_peaton_share_pct": 25.3
+      },
+      "tarde": {
+        "franja_id": "tarde",
+        "label": "Tarde",
+        "hours_label": "12:00–17:59",
+        "hurto_caminata_count": 12741,
+        "hurto_caminata_share_pct": 23.9,
+        "vial_peaton_count": 2289,
+        "vial_peaton_share_pct": 38.1
+      },
+      "noche": {
+        "franja_id": "noche",
+        "label": "Noche",
+        "hours_label": "18:00–23:59",
+        "hurto_caminata_count": 14229,
+        "hurto_caminata_share_pct": 26.7,
+        "vial_peaton_count": 1781,
+        "vial_peaton_share_pct": 29.6
+      }
+    },
+    "zone_contrast": {
+      "highest_exposure_zone": {
+        "id": "centro",
+        "name": "Centro / La Candelaria",
+        "hurto_caminata_24m": 13988,
+        "vial_peaton_24m": 1338
+      },
+      "lower_exposure_zones": [
+        {
+          "id": "robledo",
+          "name": "Robledo / Fac. de Minas",
+          "hurto_caminata_24m": 2524,
+          "vial_peaton_24m": 352
+        },
+        {
+          "id": "aranjuez",
+          "name": "Aranjuez / Norte",
+          "hurto_caminata_24m": 3371,
+          "vial_peaton_24m": 486
+        }
+      ]
+    }
+  },
+  "zones": [
+    {
+      "id": "aranjuez",
+      "name": "Aranjuez / Norte",
+      "comuna": "04",
+      "totals_24m": {
+        "hurto_caminata": {
+          "count": 3371,
+          "display": "3371",
+          "suppressed": false
+        },
+        "vial_peaton": {
+          "count": 486,
+          "display": "486",
+          "suppressed": false
+        }
+      },
+      "safest_franja": {
+        "franja_id": "madrugada",
+        "label": "Madrugada",
+        "hours_label": "00:00–05:59",
+        "level": "Bajo",
+        "index_0_100": 21.7
+      },
+      "riskiest_franja": {
+        "franja_id": "noche",
+        "label": "Noche",
+        "hours_label": "18:00–23:59",
+        "level": "Medio",
+        "index_0_100": 47.5
+      },
+      "franjas": [
+        {
+          "franja_id": "madrugada",
+          "label": "Madrugada",
+          "hours_label": "00:00–05:59",
+          "hurto_caminata": {
+            "count": 873,
+            "display": "873",
+            "suppressed": false,
+            "share_of_zone_pct": 25.9,
+            "percentile_6zones": 22.9,
+            "percentile_city_16c": 71.1,
+            "level": "Bajo"
+          },
+          "hurto_total_comuna": {
+            "count": 993,
+            "display": "993",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 34,
+            "display": "34",
+            "suppressed": false,
+            "share_of_zone_pct": 7.0,
+            "percentile_6zones": 18.8,
+            "percentile_city_16c": 22.7,
+            "level": "Bajo"
+          },
+          "combined_risk": {
+            "index_0_100": 21.7,
+            "percentile_6zones": 10.4,
+            "level": "Bajo"
+          },
+          "top_modalidades": [
+            {
+              "modalidad": "Atraco",
+              "count": 437
+            },
+            {
+              "modalidad": "Descuido",
+              "count": 169
+            },
+            {
+              "modalidad": "Cosquilleo",
+              "count": 136
+            }
+          ]
+        },
+        {
+          "franja_id": "manana",
+          "label": "Mañana",
+          "hours_label": "06:00–11:59",
+          "hurto_caminata": {
+            "count": 908,
+            "display": "908",
+            "suppressed": false,
+            "share_of_zone_pct": 26.9,
+            "percentile_6zones": 35.4,
+            "percentile_city_16c": 75.8,
+            "level": "Medio"
+          },
+          "hurto_total_comuna": {
+            "count": 1114,
+            "display": "1114",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 117,
+            "display": "117",
+            "suppressed": false,
+            "share_of_zone_pct": 24.1,
+            "percentile_6zones": 64.6,
+            "percentile_city_16c": 75.8,
+            "level": "Medio"
+          },
+          "combined_risk": {
+            "index_0_100": 44.2,
+            "percentile_6zones": 39.6,
+            "level": "Medio"
+          },
+          "top_modalidades": [
+            {
+              "modalidad": "Atraco",
+              "count": 495
+            },
+            {
+              "modalidad": "Descuido",
+              "count": 198
+            },
+            {
+              "modalidad": "Raponazo",
+              "count": 85
+            }
+          ]
+        },
+        {
+          "franja_id": "tarde",
+          "label": "Tarde",
+          "hours_label": "12:00–17:59",
+          "hurto_caminata": {
+            "count": 709,
+            "display": "709",
+            "suppressed": false,
+            "share_of_zone_pct": 21.0,
+            "percentile_6zones": 14.6,
+            "percentile_city_16c": 64.8,
+            "level": "Bajo"
+          },
+          "hurto_total_comuna": {
+            "count": 813,
+            "display": "813",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 165,
+            "display": "165",
+            "suppressed": false,
+            "share_of_zone_pct": 34.0,
+            "percentile_6zones": 81.2,
+            "percentile_city_16c": 91.4,
+            "level": "Alto"
+          },
+          "combined_risk": {
+            "index_0_100": 34.6,
+            "percentile_6zones": 27.1,
+            "level": "Bajo"
+          },
+          "top_modalidades": [
+            {
+              "modalidad": "Atraco",
+              "count": 383
+            },
+            {
+              "modalidad": "Descuido",
+              "count": 167
+            },
+            {
+              "modalidad": "Raponazo",
+              "count": 69
+            }
+          ]
+        },
+        {
+          "franja_id": "noche",
+          "label": "Noche",
+          "hours_label": "18:00–23:59",
+          "hurto_caminata": {
+            "count": 881,
+            "display": "881",
+            "suppressed": false,
+            "share_of_zone_pct": 26.1,
+            "percentile_6zones": 31.2,
+            "percentile_city_16c": 74.2,
+            "level": "Bajo"
+          },
+          "hurto_total_comuna": {
+            "count": 987,
+            "display": "987",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 170,
+            "display": "170",
+            "suppressed": false,
+            "share_of_zone_pct": 35.0,
+            "percentile_6zones": 85.4,
+            "percentile_city_16c": 93.0,
+            "level": "Alto"
+          },
+          "combined_risk": {
+            "index_0_100": 47.5,
+            "percentile_6zones": 43.8,
+            "level": "Medio"
+          },
+          "top_modalidades": [
+            {
+              "modalidad": "Atraco",
+              "count": 449
+            },
+            {
+              "modalidad": "Cosquilleo",
+              "count": 157
+            },
+            {
+              "modalidad": "Descuido",
+              "count": 154
+            }
+          ]
+        }
+      ],
+      "hourly": [
+        {
+          "hour": 0,
+          "label": "00:00",
+          "franja_id": "madrugada",
+          "hurto_caminata": {
+            "count": 139,
+            "display": "139",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": null,
+            "display": "< 5 (suprimido por privacidad)",
+            "suppressed": true
+          }
+        },
+        {
+          "hour": 1,
+          "label": "01:00",
+          "franja_id": "madrugada",
+          "hurto_caminata": {
+            "count": 137,
+            "display": "137",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": null,
+            "display": "< 5 (suprimido por privacidad)",
+            "suppressed": true
+          }
+        },
+        {
+          "hour": 2,
+          "label": "02:00",
+          "franja_id": "madrugada",
+          "hurto_caminata": {
+            "count": 163,
+            "display": "163",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": null,
+            "display": "< 5 (suprimido por privacidad)",
+            "suppressed": true
+          }
+        },
+        {
+          "hour": 3,
+          "label": "03:00",
+          "franja_id": "madrugada",
+          "hurto_caminata": {
+            "count": 141,
+            "display": "141",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 5,
+            "display": "5",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 4,
+          "label": "04:00",
+          "franja_id": "madrugada",
+          "hurto_caminata": {
+            "count": 135,
+            "display": "135",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 10,
+            "display": "10",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 5,
+          "label": "05:00",
+          "franja_id": "madrugada",
+          "hurto_caminata": {
+            "count": 158,
+            "display": "158",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 12,
+            "display": "12",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 6,
+          "label": "06:00",
+          "franja_id": "manana",
+          "hurto_caminata": {
+            "count": 146,
+            "display": "146",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 17,
+            "display": "17",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 7,
+          "label": "07:00",
+          "franja_id": "manana",
+          "hurto_caminata": {
+            "count": 146,
+            "display": "146",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 19,
+            "display": "19",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 8,
+          "label": "08:00",
+          "franja_id": "manana",
+          "hurto_caminata": {
+            "count": 148,
+            "display": "148",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 21,
+            "display": "21",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 9,
+          "label": "09:00",
+          "franja_id": "manana",
+          "hurto_caminata": {
+            "count": 123,
+            "display": "123",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 19,
+            "display": "19",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 10,
+          "label": "10:00",
+          "franja_id": "manana",
+          "hurto_caminata": {
+            "count": 183,
+            "display": "183",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 17,
+            "display": "17",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 11,
+          "label": "11:00",
+          "franja_id": "manana",
+          "hurto_caminata": {
+            "count": 162,
+            "display": "162",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 24,
+            "display": "24",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 12,
+          "label": "12:00",
+          "franja_id": "tarde",
+          "hurto_caminata": {
+            "count": 85,
+            "display": "85",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 20,
+            "display": "20",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 13,
+          "label": "13:00",
+          "franja_id": "tarde",
+          "hurto_caminata": {
+            "count": 111,
+            "display": "111",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 27,
+            "display": "27",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 14,
+          "label": "14:00",
+          "franja_id": "tarde",
+          "hurto_caminata": {
+            "count": 116,
+            "display": "116",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 27,
+            "display": "27",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 15,
+          "label": "15:00",
+          "franja_id": "tarde",
+          "hurto_caminata": {
+            "count": 101,
+            "display": "101",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 24,
+            "display": "24",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 16,
+          "label": "16:00",
+          "franja_id": "tarde",
+          "hurto_caminata": {
+            "count": 139,
+            "display": "139",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 30,
+            "display": "30",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 17,
+          "label": "17:00",
+          "franja_id": "tarde",
+          "hurto_caminata": {
+            "count": 157,
+            "display": "157",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 37,
+            "display": "37",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 18,
+          "label": "18:00",
+          "franja_id": "noche",
+          "hurto_caminata": {
+            "count": 184,
+            "display": "184",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 48,
+            "display": "48",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 19,
+          "label": "19:00",
+          "franja_id": "noche",
+          "hurto_caminata": {
+            "count": 132,
+            "display": "132",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 34,
+            "display": "34",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 20,
+          "label": "20:00",
+          "franja_id": "noche",
+          "hurto_caminata": {
+            "count": 182,
+            "display": "182",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 34,
+            "display": "34",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 21,
+          "label": "21:00",
+          "franja_id": "noche",
+          "hurto_caminata": {
+            "count": 119,
+            "display": "119",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 22,
+            "display": "22",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 22,
+          "label": "22:00",
+          "franja_id": "noche",
+          "hurto_caminata": {
+            "count": 143,
+            "display": "143",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 18,
+            "display": "18",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 23,
+          "label": "23:00",
+          "franja_id": "noche",
+          "hurto_caminata": {
+            "count": 121,
+            "display": "121",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 14,
+            "display": "14",
+            "suppressed": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "centro",
+      "name": "Centro / La Candelaria",
+      "comuna": "10",
+      "totals_24m": {
+        "hurto_caminata": {
+          "count": 13988,
+          "display": "13988",
+          "suppressed": false
+        },
+        "vial_peaton": {
+          "count": 1338,
+          "display": "1338",
+          "suppressed": false
+        }
+      },
+      "safest_franja": {
+        "franja_id": "madrugada",
+        "label": "Madrugada",
+        "hours_label": "00:00–05:59",
+        "level": "Alto",
+        "index_0_100": 74.2
+      },
+      "riskiest_franja": {
+        "franja_id": "tarde",
+        "label": "Tarde",
+        "hours_label": "12:00–17:59",
+        "level": "Alto",
+        "index_0_100": 97.9
+      },
+      "franjas": [
+        {
+          "franja_id": "madrugada",
+          "label": "Madrugada",
+          "hours_label": "00:00–05:59",
+          "hurto_caminata": {
+            "count": 2902,
+            "display": "2902",
+            "suppressed": false,
+            "share_of_zone_pct": 20.7,
+            "percentile_6zones": 85.4,
+            "percentile_city_16c": 94.5,
+            "level": "Alto"
+          },
+          "hurto_total_comuna": {
+            "count": 3357,
+            "display": "3357",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 94,
+            "display": "94",
+            "suppressed": false,
+            "share_of_zone_pct": 7.0,
+            "percentile_6zones": 47.9,
+            "percentile_city_16c": 61.7,
+            "level": "Medio"
+          },
+          "combined_risk": {
+            "index_0_100": 74.2,
+            "percentile_6zones": 85.4,
+            "level": "Alto"
+          },
+          "top_modalidades": [
+            {
+              "modalidad": "Atraco",
+              "count": 1366
+            },
+            {
+              "modalidad": "Cosquilleo",
+              "count": 552
+            },
+            {
+              "modalidad": "Descuido",
+              "count": 551
+            }
+          ]
+        },
+        {
+          "franja_id": "manana",
+          "label": "Mañana",
+          "hours_label": "06:00–11:59",
+          "hurto_caminata": {
+            "count": 4075,
+            "display": "4075",
+            "suppressed": false,
+            "share_of_zone_pct": 29.1,
+            "percentile_6zones": 93.8,
+            "percentile_city_16c": 97.7,
+            "level": "Alto"
+          },
+          "hurto_total_comuna": {
+            "count": 5089,
+            "display": "5089",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 399,
+            "display": "399",
+            "suppressed": false,
+            "share_of_zone_pct": 29.8,
+            "percentile_6zones": 93.8,
+            "percentile_city_16c": 97.7,
+            "level": "Alto"
+          },
+          "combined_risk": {
+            "index_0_100": 93.8,
+            "percentile_6zones": 93.8,
+            "level": "Alto"
+          },
+          "top_modalidades": [
+            {
+              "modalidad": "Atraco",
+              "count": 1797
+            },
+            {
+              "modalidad": "Descuido",
+              "count": 978
+            },
+            {
+              "modalidad": "Cosquilleo",
+              "count": 578
+            }
+          ]
+        },
+        {
+          "franja_id": "tarde",
+          "label": "Tarde",
+          "hours_label": "12:00–17:59",
+          "hurto_caminata": {
+            "count": 4079,
+            "display": "4079",
+            "suppressed": false,
+            "share_of_zone_pct": 29.2,
+            "percentile_6zones": 97.9,
+            "percentile_city_16c": 99.2,
+            "level": "Alto"
+          },
+          "hurto_total_comuna": {
+            "count": 4802,
+            "display": "4802",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 543,
+            "display": "543",
+            "suppressed": false,
+            "share_of_zone_pct": 40.6,
+            "percentile_6zones": 97.9,
+            "percentile_city_16c": 99.2,
+            "level": "Alto"
+          },
+          "combined_risk": {
+            "index_0_100": 97.9,
+            "percentile_6zones": 97.9,
+            "level": "Alto"
+          },
+          "top_modalidades": [
+            {
+              "modalidad": "Atraco",
+              "count": 1710
+            },
+            {
+              "modalidad": "Cosquilleo",
+              "count": 901
+            },
+            {
+              "modalidad": "Descuido",
+              "count": 833
+            }
+          ]
+        },
+        {
+          "franja_id": "noche",
+          "label": "Noche",
+          "hours_label": "18:00–23:59",
+          "hurto_caminata": {
+            "count": 2932,
+            "display": "2932",
+            "suppressed": false,
+            "share_of_zone_pct": 21.0,
+            "percentile_6zones": 89.6,
+            "percentile_city_16c": 96.1,
+            "level": "Alto"
+          },
+          "hurto_total_comuna": {
+            "count": 3758,
+            "display": "3758",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 302,
+            "display": "302",
+            "suppressed": false,
+            "share_of_zone_pct": 22.6,
+            "percentile_6zones": 89.6,
+            "percentile_city_16c": 96.1,
+            "level": "Alto"
+          },
+          "combined_risk": {
+            "index_0_100": 89.6,
+            "percentile_6zones": 89.6,
+            "level": "Alto"
+          },
+          "top_modalidades": [
+            {
+              "modalidad": "Atraco",
+              "count": 1629
+            },
+            {
+              "modalidad": "Descuido",
+              "count": 510
+            },
+            {
+              "modalidad": "Cosquilleo",
+              "count": 389
+            }
+          ]
+        }
+      ],
+      "hourly": [
+        {
+          "hour": 0,
+          "label": "00:00",
+          "franja_id": "madrugada",
+          "hurto_caminata": {
+            "count": 495,
+            "display": "495",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 14,
+            "display": "14",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 1,
+          "label": "01:00",
+          "franja_id": "madrugada",
+          "hurto_caminata": {
+            "count": 479,
+            "display": "479",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 10,
+            "display": "10",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 2,
+          "label": "02:00",
+          "franja_id": "madrugada",
+          "hurto_caminata": {
+            "count": 461,
+            "display": "461",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 6,
+            "display": "6",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 3,
+          "label": "03:00",
+          "franja_id": "madrugada",
+          "hurto_caminata": {
+            "count": 453,
+            "display": "453",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 8,
+            "display": "8",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 4,
+          "label": "04:00",
+          "franja_id": "madrugada",
+          "hurto_caminata": {
+            "count": 454,
+            "display": "454",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 15,
+            "display": "15",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 5,
+          "label": "05:00",
+          "franja_id": "madrugada",
+          "hurto_caminata": {
+            "count": 560,
+            "display": "560",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 41,
+            "display": "41",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 6,
+          "label": "06:00",
+          "franja_id": "manana",
+          "hurto_caminata": {
+            "count": 573,
+            "display": "573",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 43,
+            "display": "43",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 7,
+          "label": "07:00",
+          "franja_id": "manana",
+          "hurto_caminata": {
+            "count": 613,
+            "display": "613",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 63,
+            "display": "63",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 8,
+          "label": "08:00",
+          "franja_id": "manana",
+          "hurto_caminata": {
+            "count": 558,
+            "display": "558",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 64,
+            "display": "64",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 9,
+          "label": "09:00",
+          "franja_id": "manana",
+          "hurto_caminata": {
+            "count": 640,
+            "display": "640",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 67,
+            "display": "67",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 10,
+          "label": "10:00",
+          "franja_id": "manana",
+          "hurto_caminata": {
+            "count": 865,
+            "display": "865",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 64,
+            "display": "64",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 11,
+          "label": "11:00",
+          "franja_id": "manana",
+          "hurto_caminata": {
+            "count": 826,
+            "display": "826",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 98,
+            "display": "98",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 12,
+          "label": "12:00",
+          "franja_id": "tarde",
+          "hurto_caminata": {
+            "count": 519,
+            "display": "519",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 80,
+            "display": "80",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 13,
+          "label": "13:00",
+          "franja_id": "tarde",
+          "hurto_caminata": {
+            "count": 718,
+            "display": "718",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 84,
+            "display": "84",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 14,
+          "label": "14:00",
+          "franja_id": "tarde",
+          "hurto_caminata": {
+            "count": 717,
+            "display": "717",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 85,
+            "display": "85",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 15,
+          "label": "15:00",
+          "franja_id": "tarde",
+          "hurto_caminata": {
+            "count": 723,
+            "display": "723",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 91,
+            "display": "91",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 16,
+          "label": "16:00",
+          "franja_id": "tarde",
+          "hurto_caminata": {
+            "count": 703,
+            "display": "703",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 101,
+            "display": "101",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 17,
+          "label": "17:00",
+          "franja_id": "tarde",
+          "hurto_caminata": {
+            "count": 699,
+            "display": "699",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 102,
+            "display": "102",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 18,
+          "label": "18:00",
+          "franja_id": "noche",
+          "hurto_caminata": {
+            "count": 739,
+            "display": "739",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 79,
+            "display": "79",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 19,
+          "label": "19:00",
+          "franja_id": "noche",
+          "hurto_caminata": {
+            "count": 611,
+            "display": "611",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 77,
+            "display": "77",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 20,
+          "label": "20:00",
+          "franja_id": "noche",
+          "hurto_caminata": {
+            "count": 488,
+            "display": "488",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 53,
+            "display": "53",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 21,
+          "label": "21:00",
+          "franja_id": "noche",
+          "hurto_caminata": {
+            "count": 429,
+            "display": "429",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 44,
+            "display": "44",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 22,
+          "label": "22:00",
+          "franja_id": "noche",
+          "hurto_caminata": {
+            "count": 368,
+            "display": "368",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 27,
+            "display": "27",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 23,
+          "label": "23:00",
+          "franja_id": "noche",
+          "hurto_caminata": {
+            "count": 297,
+            "display": "297",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 22,
+            "display": "22",
+            "suppressed": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "robledo",
+      "name": "Robledo / Fac. de Minas",
+      "comuna": "07",
+      "totals_24m": {
+        "hurto_caminata": {
+          "count": 2524,
+          "display": "2524",
+          "suppressed": false
+        },
+        "vial_peaton": {
+          "count": 352,
+          "display": "352",
+          "suppressed": false
+        }
+      },
+      "safest_franja": {
+        "franja_id": "madrugada",
+        "label": "Madrugada",
+        "hours_label": "00:00–05:59",
+        "level": "Bajo",
+        "index_0_100": 5.8
+      },
+      "riskiest_franja": {
+        "franja_id": "tarde",
+        "label": "Tarde",
+        "hours_label": "12:00–17:59",
+        "level": "Bajo",
+        "index_0_100": 27.5
+      },
+      "franjas": [
+        {
+          "franja_id": "madrugada",
+          "label": "Madrugada",
+          "hours_label": "00:00–05:59",
+          "hurto_caminata": {
+            "count": 524,
+            "display": "524",
+            "suppressed": false,
+            "share_of_zone_pct": 20.8,
+            "percentile_6zones": 2.1,
+            "percentile_city_16c": 49.2,
+            "level": "Bajo"
+          },
+          "hurto_total_comuna": {
+            "count": 642,
+            "display": "642",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 28,
+            "display": "28",
+            "suppressed": false,
+            "share_of_zone_pct": 8.0,
+            "percentile_6zones": 14.6,
+            "percentile_city_16c": 21.1,
+            "level": "Bajo"
+          },
+          "combined_risk": {
+            "index_0_100": 5.8,
+            "percentile_6zones": 2.1,
+            "level": "Bajo"
+          },
+          "top_modalidades": [
+            {
+              "modalidad": "Atraco",
+              "count": 311
+            },
+            {
+              "modalidad": "Descuido",
+              "count": 100
+            },
+            {
+              "modalidad": "Raponazo",
+              "count": 37
+            }
+          ]
+        },
+        {
+          "franja_id": "manana",
+          "label": "Mañana",
+          "hours_label": "06:00–11:59",
+          "hurto_caminata": {
+            "count": 748,
+            "display": "748",
+            "suppressed": false,
+            "share_of_zone_pct": 29.6,
+            "percentile_6zones": 18.8,
+            "percentile_city_16c": 66.4,
+            "level": "Bajo"
+          },
+          "hurto_total_comuna": {
+            "count": 906,
+            "display": "906",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 88,
+            "display": "88",
+            "suppressed": false,
+            "share_of_zone_pct": 25.0,
+            "percentile_6zones": 39.6,
+            "percentile_city_16c": 53.9,
+            "level": "Medio"
+          },
+          "combined_risk": {
+            "index_0_100": 25.0,
+            "percentile_6zones": 18.8,
+            "level": "Bajo"
+          },
+          "top_modalidades": [
+            {
+              "modalidad": "Atraco",
+              "count": 419
+            },
+            {
+              "modalidad": "Descuido",
+              "count": 150
+            },
+            {
+              "modalidad": "Raponazo",
+              "count": 83
+            }
+          ]
+        },
+        {
+          "franja_id": "tarde",
+          "label": "Tarde",
+          "hours_label": "12:00–17:59",
+          "hurto_caminata": {
+            "count": 597,
+            "display": "597",
+            "suppressed": false,
+            "share_of_zone_pct": 23.7,
+            "percentile_6zones": 6.2,
+            "percentile_city_16c": 57.0,
+            "level": "Bajo"
+          },
+          "hurto_total_comuna": {
+            "count": 700,
+            "display": "700",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 138,
+            "display": "138",
+            "suppressed": false,
+            "share_of_zone_pct": 39.2,
+            "percentile_6zones": 77.1,
+            "percentile_city_16c": 85.2,
+            "level": "Alto"
+          },
+          "combined_risk": {
+            "index_0_100": 27.5,
+            "percentile_6zones": 22.9,
+            "level": "Bajo"
+          },
+          "top_modalidades": [
+            {
+              "modalidad": "Atraco",
+              "count": 374
+            },
+            {
+              "modalidad": "Descuido",
+              "count": 122
+            },
+            {
+              "modalidad": "Raponazo",
+              "count": 43
+            }
+          ]
+        },
+        {
+          "franja_id": "noche",
+          "label": "Noche",
+          "hours_label": "18:00–23:59",
+          "hurto_caminata": {
+            "count": 655,
+            "display": "655",
+            "suppressed": false,
+            "share_of_zone_pct": 26.0,
+            "percentile_6zones": 10.4,
+            "percentile_city_16c": 61.7,
+            "level": "Bajo"
+          },
+          "hurto_total_comuna": {
+            "count": 768,
+            "display": "768",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 98,
+            "display": "98",
+            "suppressed": false,
+            "share_of_zone_pct": 27.8,
+            "percentile_6zones": 56.2,
+            "percentile_city_16c": 64.8,
+            "level": "Medio"
+          },
+          "combined_risk": {
+            "index_0_100": 24.1,
+            "percentile_6zones": 14.6,
+            "level": "Bajo"
+          },
+          "top_modalidades": [
+            {
+              "modalidad": "Atraco",
+              "count": 428
+            },
+            {
+              "modalidad": "Descuido",
+              "count": 122
+            },
+            {
+              "modalidad": "Raponazo",
+              "count": 46
+            }
+          ]
+        }
+      ],
+      "hourly": [
+        {
+          "hour": 0,
+          "label": "00:00",
+          "franja_id": "madrugada",
+          "hurto_caminata": {
+            "count": 94,
+            "display": "94",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": null,
+            "display": "< 5 (suprimido por privacidad)",
+            "suppressed": true
+          }
+        },
+        {
+          "hour": 1,
+          "label": "01:00",
+          "franja_id": "madrugada",
+          "hurto_caminata": {
+            "count": 71,
+            "display": "71",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 7,
+            "display": "7",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 2,
+          "label": "02:00",
+          "franja_id": "madrugada",
+          "hurto_caminata": {
+            "count": 80,
+            "display": "80",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": null,
+            "display": "< 5 (suprimido por privacidad)",
+            "suppressed": true
+          }
+        },
+        {
+          "hour": 3,
+          "label": "03:00",
+          "franja_id": "madrugada",
+          "hurto_caminata": {
+            "count": 91,
+            "display": "91",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": null,
+            "display": "< 5 (suprimido por privacidad)",
+            "suppressed": true
+          }
+        },
+        {
+          "hour": 4,
+          "label": "04:00",
+          "franja_id": "madrugada",
+          "hurto_caminata": {
+            "count": 66,
+            "display": "66",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": null,
+            "display": "< 5 (suprimido por privacidad)",
+            "suppressed": true
+          }
+        },
+        {
+          "hour": 5,
+          "label": "05:00",
+          "franja_id": "madrugada",
+          "hurto_caminata": {
+            "count": 122,
+            "display": "122",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 9,
+            "display": "9",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 6,
+          "label": "06:00",
+          "franja_id": "manana",
+          "hurto_caminata": {
+            "count": 111,
+            "display": "111",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 17,
+            "display": "17",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 7,
+          "label": "07:00",
+          "franja_id": "manana",
+          "hurto_caminata": {
+            "count": 124,
+            "display": "124",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 9,
+            "display": "9",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 8,
+          "label": "08:00",
+          "franja_id": "manana",
+          "hurto_caminata": {
+            "count": 123,
+            "display": "123",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 14,
+            "display": "14",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 9,
+          "label": "09:00",
+          "franja_id": "manana",
+          "hurto_caminata": {
+            "count": 122,
+            "display": "122",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 9,
+            "display": "9",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 10,
+          "label": "10:00",
+          "franja_id": "manana",
+          "hurto_caminata": {
+            "count": 138,
+            "display": "138",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 19,
+            "display": "19",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 11,
+          "label": "11:00",
+          "franja_id": "manana",
+          "hurto_caminata": {
+            "count": 130,
+            "display": "130",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 20,
+            "display": "20",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 12,
+          "label": "12:00",
+          "franja_id": "tarde",
+          "hurto_caminata": {
+            "count": 80,
+            "display": "80",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 18,
+            "display": "18",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 13,
+          "label": "13:00",
+          "franja_id": "tarde",
+          "hurto_caminata": {
+            "count": 102,
+            "display": "102",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 16,
+            "display": "16",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 14,
+          "label": "14:00",
+          "franja_id": "tarde",
+          "hurto_caminata": {
+            "count": 110,
+            "display": "110",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 19,
+            "display": "19",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 15,
+          "label": "15:00",
+          "franja_id": "tarde",
+          "hurto_caminata": {
+            "count": 112,
+            "display": "112",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 25,
+            "display": "25",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 16,
+          "label": "16:00",
+          "franja_id": "tarde",
+          "hurto_caminata": {
+            "count": 83,
+            "display": "83",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 29,
+            "display": "29",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 17,
+          "label": "17:00",
+          "franja_id": "tarde",
+          "hurto_caminata": {
+            "count": 110,
+            "display": "110",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 31,
+            "display": "31",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 18,
+          "label": "18:00",
+          "franja_id": "noche",
+          "hurto_caminata": {
+            "count": 116,
+            "display": "116",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 24,
+            "display": "24",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 19,
+          "label": "19:00",
+          "franja_id": "noche",
+          "hurto_caminata": {
+            "count": 123,
+            "display": "123",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 22,
+            "display": "22",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 20,
+          "label": "20:00",
+          "franja_id": "noche",
+          "hurto_caminata": {
+            "count": 157,
+            "display": "157",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 20,
+            "display": "20",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 21,
+          "label": "21:00",
+          "franja_id": "noche",
+          "hurto_caminata": {
+            "count": 107,
+            "display": "107",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 14,
+            "display": "14",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 22,
+          "label": "22:00",
+          "franja_id": "noche",
+          "hurto_caminata": {
+            "count": 106,
+            "display": "106",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 12,
+            "display": "12",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 23,
+          "label": "23:00",
+          "franja_id": "noche",
+          "hurto_caminata": {
+            "count": 46,
+            "display": "46",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 6,
+            "display": "6",
+            "suppressed": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "laureles",
+      "name": "Laureles / Estadio",
+      "comuna": "11",
+      "totals_24m": {
+        "hurto_caminata": {
+          "count": 7740,
+          "display": "7740",
+          "suppressed": false
+        },
+        "vial_peaton": {
+          "count": 363,
+          "display": "363",
+          "suppressed": false
+        }
+      },
+      "safest_franja": {
+        "franja_id": "madrugada",
+        "label": "Madrugada",
+        "hours_label": "00:00–05:59",
+        "level": "Medio",
+        "index_0_100": 57.1
+      },
+      "riskiest_franja": {
+        "franja_id": "noche",
+        "label": "Noche",
+        "hours_label": "18:00–23:59",
+        "level": "Alto",
+        "index_0_100": 72.5
+      },
+      "franjas": [
+        {
+          "franja_id": "madrugada",
+          "label": "Madrugada",
+          "hours_label": "00:00–05:59",
+          "hurto_caminata": {
+            "count": 2202,
+            "display": "2202",
+            "suppressed": false,
+            "share_of_zone_pct": 28.4,
+            "percentile_6zones": 77.1,
+            "percentile_city_16c": 91.4,
+            "level": "Alto"
+          },
+          "hurto_total_comuna": {
+            "count": 2417,
+            "display": "2417",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 19,
+            "display": "19",
+            "suppressed": false,
+            "share_of_zone_pct": 5.2,
+            "percentile_6zones": 10.4,
+            "percentile_city_16c": 11.7,
+            "level": "Bajo"
+          },
+          "combined_risk": {
+            "index_0_100": 57.1,
+            "percentile_6zones": 64.6,
+            "level": "Medio"
+          },
+          "top_modalidades": [
+            {
+              "modalidad": "Atraco",
+              "count": 882
+            },
+            {
+              "modalidad": "Cosquilleo",
+              "count": 559
+            },
+            {
+              "modalidad": "Descuido",
+              "count": 416
+            }
+          ]
+        },
+        {
+          "franja_id": "manana",
+          "label": "Mañana",
+          "hours_label": "06:00–11:59",
+          "hurto_caminata": {
+            "count": 1460,
+            "display": "1460",
+            "suppressed": false,
+            "share_of_zone_pct": 18.9,
+            "percentile_6zones": 60.4,
+            "percentile_city_16c": 85.2,
+            "level": "Medio"
+          },
+          "hurto_total_comuna": {
+            "count": 1733,
+            "display": "1733",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 113,
+            "display": "113",
+            "suppressed": false,
+            "share_of_zone_pct": 31.1,
+            "percentile_6zones": 60.4,
+            "percentile_city_16c": 72.7,
+            "level": "Medio"
+          },
+          "combined_risk": {
+            "index_0_100": 60.4,
+            "percentile_6zones": 72.9,
+            "level": "Alto"
+          },
+          "top_modalidades": [
+            {
+              "modalidad": "Atraco",
+              "count": 666
+            },
+            {
+              "modalidad": "Descuido",
+              "count": 376
+            },
+            {
+              "modalidad": "Cosquilleo",
+              "count": 134
+            }
+          ]
+        },
+        {
+          "franja_id": "tarde",
+          "label": "Tarde",
+          "hours_label": "12:00–17:59",
+          "hurto_caminata": {
+            "count": 1478,
+            "display": "1478",
+            "suppressed": false,
+            "share_of_zone_pct": 19.1,
+            "percentile_6zones": 64.6,
+            "percentile_city_16c": 86.7,
+            "level": "Medio"
+          },
+          "hurto_total_comuna": {
+            "count": 1661,
+            "display": "1661",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 136,
+            "display": "136",
+            "suppressed": false,
+            "share_of_zone_pct": 37.5,
+            "percentile_6zones": 72.9,
+            "percentile_city_16c": 83.6,
+            "level": "Alto"
+          },
+          "combined_risk": {
+            "index_0_100": 67.1,
+            "percentile_6zones": 77.1,
+            "level": "Alto"
+          },
+          "top_modalidades": [
+            {
+              "modalidad": "Atraco",
+              "count": 705
+            },
+            {
+              "modalidad": "Descuido",
+              "count": 324
+            },
+            {
+              "modalidad": "Cosquilleo",
+              "count": 166
+            }
+          ]
+        },
+        {
+          "franja_id": "noche",
+          "label": "Noche",
+          "hours_label": "18:00–23:59",
+          "hurto_caminata": {
+            "count": 2600,
+            "display": "2600",
+            "suppressed": false,
+            "share_of_zone_pct": 33.6,
+            "percentile_6zones": 81.2,
+            "percentile_city_16c": 93.0,
+            "level": "Alto"
+          },
+          "hurto_total_comuna": {
+            "count": 2882,
+            "display": "2882",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 95,
+            "display": "95",
+            "suppressed": false,
+            "share_of_zone_pct": 26.2,
+            "percentile_6zones": 52.1,
+            "percentile_city_16c": 63.3,
+            "level": "Medio"
+          },
+          "combined_risk": {
+            "index_0_100": 72.5,
+            "percentile_6zones": 81.2,
+            "level": "Alto"
+          },
+          "top_modalidades": [
+            {
+              "modalidad": "Atraco",
+              "count": 1257
+            },
+            {
+              "modalidad": "Descuido",
+              "count": 460
+            },
+            {
+              "modalidad": "Cosquilleo",
+              "count": 406
+            }
+          ]
+        }
+      ],
+      "hourly": [
+        {
+          "hour": 0,
+          "label": "00:00",
+          "franja_id": "madrugada",
+          "hurto_caminata": {
+            "count": 366,
+            "display": "366",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 8,
+            "display": "8",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 1,
+          "label": "01:00",
+          "franja_id": "madrugada",
+          "hurto_caminata": {
+            "count": 459,
+            "display": "459",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": null,
+            "display": "< 5 (suprimido por privacidad)",
+            "suppressed": true
+          }
+        },
+        {
+          "hour": 2,
+          "label": "02:00",
+          "franja_id": "madrugada",
+          "hurto_caminata": {
+            "count": 421,
+            "display": "421",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 0,
+            "display": "0",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 3,
+          "label": "03:00",
+          "franja_id": "madrugada",
+          "hurto_caminata": {
+            "count": 428,
+            "display": "428",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": null,
+            "display": "< 5 (suprimido por privacidad)",
+            "suppressed": true
+          }
+        },
+        {
+          "hour": 4,
+          "label": "04:00",
+          "franja_id": "madrugada",
+          "hurto_caminata": {
+            "count": 290,
+            "display": "290",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": null,
+            "display": "< 5 (suprimido por privacidad)",
+            "suppressed": true
+          }
+        },
+        {
+          "hour": 5,
+          "label": "05:00",
+          "franja_id": "madrugada",
+          "hurto_caminata": {
+            "count": 238,
+            "display": "238",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 6,
+            "display": "6",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 6,
+          "label": "06:00",
+          "franja_id": "manana",
+          "hurto_caminata": {
+            "count": 218,
+            "display": "218",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 13,
+            "display": "13",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 7,
+          "label": "07:00",
+          "franja_id": "manana",
+          "hurto_caminata": {
+            "count": 218,
+            "display": "218",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 14,
+            "display": "14",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 8,
+          "label": "08:00",
+          "franja_id": "manana",
+          "hurto_caminata": {
+            "count": 249,
+            "display": "249",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 20,
+            "display": "20",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 9,
+          "label": "09:00",
+          "franja_id": "manana",
+          "hurto_caminata": {
+            "count": 233,
+            "display": "233",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 16,
+            "display": "16",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 10,
+          "label": "10:00",
+          "franja_id": "manana",
+          "hurto_caminata": {
+            "count": 251,
+            "display": "251",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 28,
+            "display": "28",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 11,
+          "label": "11:00",
+          "franja_id": "manana",
+          "hurto_caminata": {
+            "count": 291,
+            "display": "291",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 22,
+            "display": "22",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 12,
+          "label": "12:00",
+          "franja_id": "tarde",
+          "hurto_caminata": {
+            "count": 212,
+            "display": "212",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 26,
+            "display": "26",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 13,
+          "label": "13:00",
+          "franja_id": "tarde",
+          "hurto_caminata": {
+            "count": 191,
+            "display": "191",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 22,
+            "display": "22",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 14,
+          "label": "14:00",
+          "franja_id": "tarde",
+          "hurto_caminata": {
+            "count": 256,
+            "display": "256",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 19,
+            "display": "19",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 15,
+          "label": "15:00",
+          "franja_id": "tarde",
+          "hurto_caminata": {
+            "count": 277,
+            "display": "277",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 26,
+            "display": "26",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 16,
+          "label": "16:00",
+          "franja_id": "tarde",
+          "hurto_caminata": {
+            "count": 257,
+            "display": "257",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 19,
+            "display": "19",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 17,
+          "label": "17:00",
+          "franja_id": "tarde",
+          "hurto_caminata": {
+            "count": 285,
+            "display": "285",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 24,
+            "display": "24",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 18,
+          "label": "18:00",
+          "franja_id": "noche",
+          "hurto_caminata": {
+            "count": 388,
+            "display": "388",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 30,
+            "display": "30",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 19,
+          "label": "19:00",
+          "franja_id": "noche",
+          "hurto_caminata": {
+            "count": 393,
+            "display": "393",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 22,
+            "display": "22",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 20,
+          "label": "20:00",
+          "franja_id": "noche",
+          "hurto_caminata": {
+            "count": 499,
+            "display": "499",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 15,
+            "display": "15",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 21,
+          "label": "21:00",
+          "franja_id": "noche",
+          "hurto_caminata": {
+            "count": 460,
+            "display": "460",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 18,
+            "display": "18",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 22,
+          "label": "22:00",
+          "franja_id": "noche",
+          "hurto_caminata": {
+            "count": 420,
+            "display": "420",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 6,
+            "display": "6",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 23,
+          "label": "23:00",
+          "franja_id": "noche",
+          "hurto_caminata": {
+            "count": 440,
+            "display": "440",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": null,
+            "display": "< 5 (suprimido por privacidad)",
+            "suppressed": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "belen",
+      "name": "Belén",
+      "comuna": "16",
+      "totals_24m": {
+        "hurto_caminata": {
+          "count": 4178,
+          "display": "4178",
+          "suppressed": false
+        },
+        "vial_peaton": {
+          "count": 304,
+          "display": "304",
+          "suppressed": false
+        }
+      },
+      "safest_franja": {
+        "franja_id": "madrugada",
+        "label": "Madrugada",
+        "hours_label": "00:00–05:59",
+        "level": "Bajo",
+        "index_0_100": 19.6
+      },
+      "riskiest_franja": {
+        "franja_id": "noche",
+        "label": "Noche",
+        "hours_label": "18:00–23:59",
+        "level": "Medio",
+        "index_0_100": 49.6
+      },
+      "franjas": [
+        {
+          "franja_id": "madrugada",
+          "label": "Madrugada",
+          "hours_label": "00:00–05:59",
+          "hurto_caminata": {
+            "count": 875,
+            "display": "875",
+            "suppressed": false,
+            "share_of_zone_pct": 20.9,
+            "percentile_6zones": 27.1,
+            "percentile_city_16c": 72.7,
+            "level": "Bajo"
+          },
+          "hurto_total_comuna": {
+            "count": 1014,
+            "display": "1014",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 17,
+            "display": "17",
+            "suppressed": false,
+            "share_of_zone_pct": 5.6,
+            "percentile_6zones": 2.1,
+            "percentile_city_16c": 7.0,
+            "level": "Bajo"
+          },
+          "combined_risk": {
+            "index_0_100": 19.6,
+            "percentile_6zones": 6.2,
+            "level": "Bajo"
+          },
+          "top_modalidades": [
+            {
+              "modalidad": "Atraco",
+              "count": 465
+            },
+            {
+              "modalidad": "Descuido",
+              "count": 218
+            },
+            {
+              "modalidad": "Cosquilleo",
+              "count": 58
+            }
+          ]
+        },
+        {
+          "franja_id": "manana",
+          "label": "Mañana",
+          "hours_label": "06:00–11:59",
+          "hurto_caminata": {
+            "count": 971,
+            "display": "971",
+            "suppressed": false,
+            "share_of_zone_pct": 23.2,
+            "percentile_6zones": 43.8,
+            "percentile_city_16c": 78.9,
+            "level": "Medio"
+          },
+          "hurto_total_comuna": {
+            "count": 1124,
+            "display": "1124",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 70,
+            "display": "70",
+            "suppressed": false,
+            "share_of_zone_pct": 23.0,
+            "percentile_6zones": 27.1,
+            "percentile_city_16c": 39.8,
+            "level": "Bajo"
+          },
+          "combined_risk": {
+            "index_0_100": 38.8,
+            "percentile_6zones": 31.2,
+            "level": "Bajo"
+          },
+          "top_modalidades": [
+            {
+              "modalidad": "Atraco",
+              "count": 465
+            },
+            {
+              "modalidad": "Descuido",
+              "count": 266
+            },
+            {
+              "modalidad": "Cosquilleo",
+              "count": 67
+            }
+          ]
+        },
+        {
+          "franja_id": "tarde",
+          "label": "Tarde",
+          "hours_label": "12:00–17:59",
+          "hurto_caminata": {
+            "count": 933,
+            "display": "933",
+            "suppressed": false,
+            "share_of_zone_pct": 22.3,
+            "percentile_6zones": 39.6,
+            "percentile_city_16c": 77.3,
+            "level": "Medio"
+          },
+          "hurto_total_comuna": {
+            "count": 1093,
+            "display": "1093",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 128,
+            "display": "128",
+            "suppressed": false,
+            "share_of_zone_pct": 42.1,
+            "percentile_6zones": 68.8,
+            "percentile_city_16c": 81.2,
+            "level": "Alto"
+          },
+          "combined_risk": {
+            "index_0_100": 48.4,
+            "percentile_6zones": 47.9,
+            "level": "Medio"
+          },
+          "top_modalidades": [
+            {
+              "modalidad": "Atraco",
+              "count": 493
+            },
+            {
+              "modalidad": "Descuido",
+              "count": 239
+            },
+            {
+              "modalidad": "Cosquilleo",
+              "count": 56
+            }
+          ]
+        },
+        {
+          "franja_id": "noche",
+          "label": "Noche",
+          "hours_label": "18:00–23:59",
+          "hurto_caminata": {
+            "count": 1399,
+            "display": "1399",
+            "suppressed": false,
+            "share_of_zone_pct": 33.5,
+            "percentile_6zones": 52.1,
+            "percentile_city_16c": 82.0,
+            "level": "Medio"
+          },
+          "hurto_total_comuna": {
+            "count": 1630,
+            "display": "1630",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 89,
+            "display": "89",
+            "suppressed": false,
+            "share_of_zone_pct": 29.3,
+            "percentile_6zones": 43.8,
+            "percentile_city_16c": 55.5,
+            "level": "Medio"
+          },
+          "combined_risk": {
+            "index_0_100": 49.6,
+            "percentile_6zones": 56.2,
+            "level": "Medio"
+          },
+          "top_modalidades": [
+            {
+              "modalidad": "Atraco",
+              "count": 753
+            },
+            {
+              "modalidad": "Descuido",
+              "count": 278
+            },
+            {
+              "modalidad": "Rompimiento cerradura",
+              "count": 96
+            }
+          ]
+        }
+      ],
+      "hourly": [
+        {
+          "hour": 0,
+          "label": "00:00",
+          "franja_id": "madrugada",
+          "hurto_caminata": {
+            "count": 135,
+            "display": "135",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 6,
+            "display": "6",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 1,
+          "label": "01:00",
+          "franja_id": "madrugada",
+          "hurto_caminata": {
+            "count": 148,
+            "display": "148",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": null,
+            "display": "< 5 (suprimido por privacidad)",
+            "suppressed": true
+          }
+        },
+        {
+          "hour": 2,
+          "label": "02:00",
+          "franja_id": "madrugada",
+          "hurto_caminata": {
+            "count": 154,
+            "display": "154",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": null,
+            "display": "< 5 (suprimido por privacidad)",
+            "suppressed": true
+          }
+        },
+        {
+          "hour": 3,
+          "label": "03:00",
+          "franja_id": "madrugada",
+          "hurto_caminata": {
+            "count": 120,
+            "display": "120",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 0,
+            "display": "0",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 4,
+          "label": "04:00",
+          "franja_id": "madrugada",
+          "hurto_caminata": {
+            "count": 139,
+            "display": "139",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 0,
+            "display": "0",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 5,
+          "label": "05:00",
+          "franja_id": "madrugada",
+          "hurto_caminata": {
+            "count": 179,
+            "display": "179",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 6,
+            "display": "6",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 6,
+          "label": "06:00",
+          "franja_id": "manana",
+          "hurto_caminata": {
+            "count": 134,
+            "display": "134",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 10,
+            "display": "10",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 7,
+          "label": "07:00",
+          "franja_id": "manana",
+          "hurto_caminata": {
+            "count": 143,
+            "display": "143",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 12,
+            "display": "12",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 8,
+          "label": "08:00",
+          "franja_id": "manana",
+          "hurto_caminata": {
+            "count": 152,
+            "display": "152",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 9,
+            "display": "9",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 9,
+          "label": "09:00",
+          "franja_id": "manana",
+          "hurto_caminata": {
+            "count": 164,
+            "display": "164",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 13,
+            "display": "13",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 10,
+          "label": "10:00",
+          "franja_id": "manana",
+          "hurto_caminata": {
+            "count": 200,
+            "display": "200",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 11,
+            "display": "11",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 11,
+          "label": "11:00",
+          "franja_id": "manana",
+          "hurto_caminata": {
+            "count": 178,
+            "display": "178",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 15,
+            "display": "15",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 12,
+          "label": "12:00",
+          "franja_id": "tarde",
+          "hurto_caminata": {
+            "count": 121,
+            "display": "121",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 15,
+            "display": "15",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 13,
+          "label": "13:00",
+          "franja_id": "tarde",
+          "hurto_caminata": {
+            "count": 133,
+            "display": "133",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 17,
+            "display": "17",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 14,
+          "label": "14:00",
+          "franja_id": "tarde",
+          "hurto_caminata": {
+            "count": 158,
+            "display": "158",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 20,
+            "display": "20",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 15,
+          "label": "15:00",
+          "franja_id": "tarde",
+          "hurto_caminata": {
+            "count": 180,
+            "display": "180",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 17,
+            "display": "17",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 16,
+          "label": "16:00",
+          "franja_id": "tarde",
+          "hurto_caminata": {
+            "count": 185,
+            "display": "185",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 27,
+            "display": "27",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 17,
+          "label": "17:00",
+          "franja_id": "tarde",
+          "hurto_caminata": {
+            "count": 156,
+            "display": "156",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 32,
+            "display": "32",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 18,
+          "label": "18:00",
+          "franja_id": "noche",
+          "hurto_caminata": {
+            "count": 233,
+            "display": "233",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 23,
+            "display": "23",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 19,
+          "label": "19:00",
+          "franja_id": "noche",
+          "hurto_caminata": {
+            "count": 224,
+            "display": "224",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 26,
+            "display": "26",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 20,
+          "label": "20:00",
+          "franja_id": "noche",
+          "hurto_caminata": {
+            "count": 327,
+            "display": "327",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 15,
+            "display": "15",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 21,
+          "label": "21:00",
+          "franja_id": "noche",
+          "hurto_caminata": {
+            "count": 289,
+            "display": "289",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 12,
+            "display": "12",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 22,
+          "label": "22:00",
+          "franja_id": "noche",
+          "hurto_caminata": {
+            "count": 184,
+            "display": "184",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 9,
+            "display": "9",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 23,
+          "label": "23:00",
+          "franja_id": "noche",
+          "hurto_caminata": {
+            "count": 142,
+            "display": "142",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": null,
+            "display": "< 5 (suprimido por privacidad)",
+            "suppressed": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "poblado",
+      "name": "El Poblado",
+      "comuna": "14",
+      "totals_24m": {
+        "hurto_caminata": {
+          "count": 6717,
+          "display": "6717",
+          "suppressed": false
+        },
+        "vial_peaton": {
+          "count": 232,
+          "display": "232",
+          "suppressed": false
+        }
+      },
+      "safest_franja": {
+        "franja_id": "manana",
+        "label": "Mañana",
+        "hours_label": "06:00–11:59",
+        "level": "Medio",
+        "index_0_100": 44.1
+      },
+      "riskiest_franja": {
+        "franja_id": "noche",
+        "label": "Noche",
+        "hours_label": "18:00–23:59",
+        "level": "Alto",
+        "index_0_100": 57.9
+      },
+      "franjas": [
+        {
+          "franja_id": "madrugada",
+          "label": "Madrugada",
+          "hours_label": "00:00–05:59",
+          "hurto_caminata": {
+            "count": 1955,
+            "display": "1955",
+            "suppressed": false,
+            "share_of_zone_pct": 29.1,
+            "percentile_6zones": 68.8,
+            "percentile_city_16c": 88.3,
+            "level": "Alto"
+          },
+          "hurto_total_comuna": {
+            "count": 2220,
+            "display": "2220",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 18,
+            "display": "18",
+            "suppressed": false,
+            "share_of_zone_pct": 7.8,
+            "percentile_6zones": 6.2,
+            "percentile_city_16c": 9.4,
+            "level": "Bajo"
+          },
+          "combined_risk": {
+            "index_0_100": 50.0,
+            "percentile_6zones": 60.4,
+            "level": "Medio"
+          },
+          "top_modalidades": [
+            {
+              "modalidad": "Atraco",
+              "count": 704
+            },
+            {
+              "modalidad": "Cosquilleo",
+              "count": 487
+            },
+            {
+              "modalidad": "Descuido",
+              "count": 483
+            }
+          ]
+        },
+        {
+          "franja_id": "manana",
+          "label": "Mañana",
+          "hours_label": "06:00–11:59",
+          "hurto_caminata": {
+            "count": 1268,
+            "display": "1268",
+            "suppressed": false,
+            "share_of_zone_pct": 18.9,
+            "percentile_6zones": 47.9,
+            "percentile_city_16c": 80.5,
+            "level": "Medio"
+          },
+          "hurto_total_comuna": {
+            "count": 1738,
+            "display": "1738",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 82,
+            "display": "82",
+            "suppressed": false,
+            "share_of_zone_pct": 35.3,
+            "percentile_6zones": 35.4,
+            "percentile_city_16c": 52.3,
+            "level": "Medio"
+          },
+          "combined_risk": {
+            "index_0_100": 44.1,
+            "percentile_6zones": 35.4,
+            "level": "Medio"
+          },
+          "top_modalidades": [
+            {
+              "modalidad": "Descuido",
+              "count": 445
+            },
+            {
+              "modalidad": "Atraco",
+              "count": 412
+            },
+            {
+              "modalidad": "Cosquilleo",
+              "count": 181
+            }
+          ]
+        },
+        {
+          "franja_id": "tarde",
+          "label": "Tarde",
+          "hours_label": "12:00–17:59",
+          "hurto_caminata": {
+            "count": 1422,
+            "display": "1422",
+            "suppressed": false,
+            "share_of_zone_pct": 21.2,
+            "percentile_6zones": 56.2,
+            "percentile_city_16c": 83.6,
+            "level": "Medio"
+          },
+          "hurto_total_comuna": {
+            "count": 1791,
+            "display": "1791",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 75,
+            "display": "75",
+            "suppressed": false,
+            "share_of_zone_pct": 32.3,
+            "percentile_6zones": 31.2,
+            "percentile_city_16c": 45.3,
+            "level": "Bajo"
+          },
+          "combined_risk": {
+            "index_0_100": 48.7,
+            "percentile_6zones": 52.1,
+            "level": "Medio"
+          },
+          "top_modalidades": [
+            {
+              "modalidad": "Atraco",
+              "count": 561
+            },
+            {
+              "modalidad": "Descuido",
+              "count": 401
+            },
+            {
+              "modalidad": "Cosquilleo",
+              "count": 192
+            }
+          ]
+        },
+        {
+          "franja_id": "noche",
+          "label": "Noche",
+          "hours_label": "18:00–23:59",
+          "hurto_caminata": {
+            "count": 2072,
+            "display": "2072",
+            "suppressed": false,
+            "share_of_zone_pct": 30.8,
+            "percentile_6zones": 72.9,
+            "percentile_city_16c": 89.8,
+            "level": "Alto"
+          },
+          "hurto_total_comuna": {
+            "count": 2508,
+            "display": "2508",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 57,
+            "display": "57",
+            "suppressed": false,
+            "share_of_zone_pct": 24.6,
+            "percentile_6zones": 22.9,
+            "percentile_city_16c": 32.8,
+            "level": "Bajo"
+          },
+          "combined_risk": {
+            "index_0_100": 57.9,
+            "percentile_6zones": 68.8,
+            "level": "Alto"
+          },
+          "top_modalidades": [
+            {
+              "modalidad": "Atraco",
+              "count": 850
+            },
+            {
+              "modalidad": "Descuido",
+              "count": 442
+            },
+            {
+              "modalidad": "Cosquilleo",
+              "count": 271
+            }
+          ]
+        }
+      ],
+      "hourly": [
+        {
+          "hour": 0,
+          "label": "00:00",
+          "franja_id": "madrugada",
+          "hurto_caminata": {
+            "count": 262,
+            "display": "262",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": null,
+            "display": "< 5 (suprimido por privacidad)",
+            "suppressed": true
+          }
+        },
+        {
+          "hour": 1,
+          "label": "01:00",
+          "franja_id": "madrugada",
+          "hurto_caminata": {
+            "count": 305,
+            "display": "305",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": null,
+            "display": "< 5 (suprimido por privacidad)",
+            "suppressed": true
+          }
+        },
+        {
+          "hour": 2,
+          "label": "02:00",
+          "franja_id": "madrugada",
+          "hurto_caminata": {
+            "count": 365,
+            "display": "365",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": null,
+            "display": "< 5 (suprimido por privacidad)",
+            "suppressed": true
+          }
+        },
+        {
+          "hour": 3,
+          "label": "03:00",
+          "franja_id": "madrugada",
+          "hurto_caminata": {
+            "count": 444,
+            "display": "444",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": null,
+            "display": "< 5 (suprimido por privacidad)",
+            "suppressed": true
+          }
+        },
+        {
+          "hour": 4,
+          "label": "04:00",
+          "franja_id": "madrugada",
+          "hurto_caminata": {
+            "count": 343,
+            "display": "343",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 5,
+            "display": "5",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 5,
+          "label": "05:00",
+          "franja_id": "madrugada",
+          "hurto_caminata": {
+            "count": 236,
+            "display": "236",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": null,
+            "display": "< 5 (suprimido por privacidad)",
+            "suppressed": true
+          }
+        },
+        {
+          "hour": 6,
+          "label": "06:00",
+          "franja_id": "manana",
+          "hurto_caminata": {
+            "count": 178,
+            "display": "178",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 6,
+            "display": "6",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 7,
+          "label": "07:00",
+          "franja_id": "manana",
+          "hurto_caminata": {
+            "count": 203,
+            "display": "203",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 15,
+            "display": "15",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 8,
+          "label": "08:00",
+          "franja_id": "manana",
+          "hurto_caminata": {
+            "count": 230,
+            "display": "230",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 16,
+            "display": "16",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 9,
+          "label": "09:00",
+          "franja_id": "manana",
+          "hurto_caminata": {
+            "count": 203,
+            "display": "203",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 14,
+            "display": "14",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 10,
+          "label": "10:00",
+          "franja_id": "manana",
+          "hurto_caminata": {
+            "count": 225,
+            "display": "225",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 21,
+            "display": "21",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 11,
+          "label": "11:00",
+          "franja_id": "manana",
+          "hurto_caminata": {
+            "count": 229,
+            "display": "229",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 10,
+            "display": "10",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 12,
+          "label": "12:00",
+          "franja_id": "tarde",
+          "hurto_caminata": {
+            "count": 142,
+            "display": "142",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 12,
+            "display": "12",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 13,
+          "label": "13:00",
+          "franja_id": "tarde",
+          "hurto_caminata": {
+            "count": 215,
+            "display": "215",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 10,
+            "display": "10",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 14,
+          "label": "14:00",
+          "franja_id": "tarde",
+          "hurto_caminata": {
+            "count": 235,
+            "display": "235",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 14,
+            "display": "14",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 15,
+          "label": "15:00",
+          "franja_id": "tarde",
+          "hurto_caminata": {
+            "count": 272,
+            "display": "272",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 7,
+            "display": "7",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 16,
+          "label": "16:00",
+          "franja_id": "tarde",
+          "hurto_caminata": {
+            "count": 256,
+            "display": "256",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 14,
+            "display": "14",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 17,
+          "label": "17:00",
+          "franja_id": "tarde",
+          "hurto_caminata": {
+            "count": 302,
+            "display": "302",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 18,
+            "display": "18",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 18,
+          "label": "18:00",
+          "franja_id": "noche",
+          "hurto_caminata": {
+            "count": 350,
+            "display": "350",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 22,
+            "display": "22",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 19,
+          "label": "19:00",
+          "franja_id": "noche",
+          "hurto_caminata": {
+            "count": 344,
+            "display": "344",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 11,
+            "display": "11",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 20,
+          "label": "20:00",
+          "franja_id": "noche",
+          "hurto_caminata": {
+            "count": 379,
+            "display": "379",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 9,
+            "display": "9",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 21,
+          "label": "21:00",
+          "franja_id": "noche",
+          "hurto_caminata": {
+            "count": 382,
+            "display": "382",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 5,
+            "display": "5",
+            "suppressed": false
+          }
+        },
+        {
+          "hour": 22,
+          "label": "22:00",
+          "franja_id": "noche",
+          "hurto_caminata": {
+            "count": 307,
+            "display": "307",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": null,
+            "display": "< 5 (suprimido por privacidad)",
+            "suppressed": true
+          }
+        },
+        {
+          "hour": 23,
+          "label": "23:00",
+          "franja_id": "noche",
+          "hurto_caminata": {
+            "count": 310,
+            "display": "310",
+            "suppressed": false
+          },
+          "vial_peaton": {
+            "count": 8,
+            "display": "8",
+            "suppressed": false
+          }
+        }
+      ]
+    }
+  ]
+}
