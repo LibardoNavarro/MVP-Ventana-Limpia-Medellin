@@ -483,13 +483,20 @@ export interface SafetyGridComunaMeta {
   name: string;
   lat: number;
   lon: number;
+  total_hurto_24m: number | null;
+  total_vial_24m: number | null;
   franjas: Record<
     FranjaId,
     {
       count: number | null;
       suppressed: boolean;
+      share_pct: number;
       level: RiskLevel;
       top_modalidad: string;
+      vial_count: number | null;
+      vial_suppressed: boolean;
+      vial_share_pct: number;
+      vial_level: RiskLevel;
     }
   >;
 }

@@ -39,11 +39,6 @@ export function DashboardClient({
   const selectedZoneSafety = safetySummary.zones.find((z) => z.id === selectedZone.id) ?? safetySummary.zones[0];
   const currentFranja = hourToFranjaId(Number(airStatus.bogotaNowIso.slice(11, 13)));
 
-  const handleSyncZoneByComuna = (comunaCode: string) => {
-    const match = airStatus.zones.find((z) => z.comuna === comunaCode);
-    if (match) setSelectedZoneId(match.id);
-  };
-
   const handleRefresh = async () => {
     setIsRefreshing(true);
     try {
@@ -70,21 +65,21 @@ export function DashboardClient({
             </div>
             <div>
               <h1 className="text-sm font-extrabold tracking-tight text-slate-900 sm:text-base">
-                Muévete Informado · Medellín
+                Ventana Limpia Medellín
               </h1>
-              <p className="text-[11px] text-slate-500">Seguridad peatonal, aire (PM2.5), lluvia y UV</p>
+              <p className="text-[11px] text-slate-500">Atlas urbano: aire, clima, UV y seguridad peatonal</p>
             </div>
           </div>
 
           <nav aria-label="Navegación de secciones" className="hidden items-center gap-4 text-xs font-semibold text-slate-600 md:flex">
-            <a href="#mapa-seguridad" className="transition hover:text-emerald-700">
-              Mapa seguridad
+            <a href="#atlas-urbano" className="transition hover:text-emerald-700">
+              Atlas interactivo
             </a>
             <a href="#semaforo" className="transition hover:text-emerald-700">
               Semáforo de hoy
             </a>
             <a href="#mapa" className="transition hover:text-emerald-700">
-              Aire y 24 h
+              Curva 24 h
             </a>
             <a href="#hallazgos" className="transition hover:text-emerald-700">
               Últimos 90 días
@@ -111,13 +106,17 @@ export function DashboardClient({
 
       {/* Contenido principal */}
       <main className="mx-auto w-full max-w-6xl flex-1 space-y-10 px-4 py-6 sm:px-6 sm:py-8">
-        {/* Mapa interactivo principal estilo Muévete Informado (grilla ~355 m + 16 comunas + ubicación) */}
-        <div id="mapa-seguridad" className="scroll-mt-20">
+        {/* Atlas Urbano Interactivo (Split-Screen: Mapa multicapa + Inspector unificado de Aire, Clima, SIATA y Seguridad) */}
+        <div id="atlas-urbano" className="scroll-mt-20">
           <SafetyGridMap
+            airStatus={airStatus}
+            historical={historical}
+            safetySummary={safetySummary}
             safetyGrid={safetyGrid}
             comunasGeoJson={comunasGeoJson}
             initialFranja={currentFranja}
-            onSyncZoneByComuna={handleSyncZoneByComuna}
+            selectedZoneId={selectedZone.id}
+            onSelectZone={setSelectedZoneId}
           />
         </div>
 

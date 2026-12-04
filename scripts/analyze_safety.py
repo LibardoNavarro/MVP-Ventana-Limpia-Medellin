@@ -739,23 +739,33 @@ def main() -> None:
 
     # Resumen por comuna (las 16 comunas urbanas) para el selector "Todas las comunas"
     comuna_all_vals = sorted(float(hurto_walk_cf[(c, fr["id"])]) for c in URBAN_COMUNAS for fr in FRANJAS)
+    comuna_vial_vals = sorted(float(vial_peaton_cf[(c, fr["id"])]) for c in URBAN_COMUNAS for fr in FRANJAS)
     comunas_grid_meta = []
     for c in URBAN_COMUNAS:
         acc = comuna_centroid_acc[c]
         center_lat = round(acc[0] / acc[2], 5) if acc[2] > 0 else 6.2442
         center_lon = round(acc[1] / acc[2], 5) if acc[2] > 0 else -75.5812
         fr_stats: dict[str, Any] = {}
+        c_hurto_total = sum(hurto_walk_cf[(c, fr["id"])] for fr in FRANJAS)
+        c_vial_total = sum(vial_peaton_cf[(c, fr["id"])] for fr in FRANJAS)
         for fr in FRANJAS:
             fid = fr["id"]
             cnt = hurto_walk_cf[(c, fid)]
+            vcnt = vial_peaton_cf[(c, fid)]
             pct = percentile_rank(comuna_all_vals, float(cnt))
+            vpct = percentile_rank(comuna_vial_vals, float(vcnt))
             top_m_list = hurto_walk_modalidad[(c, fid)].most_common(1)
             top_m = top_m_list[0][0] if top_m_list and top_m_list[0][1] >= 5 else "Sin dato predominante"
             fr_stats[fid] = {
                 "count": cnt if cnt >= 5 or cnt == 0 else None,
                 "suppressed": 1 <= cnt <= 4,
+                "share_pct": round((cnt / c_hurto_total) * 100, 1) if c_hurto_total else 0.0,
                 "level": risk_level_from_percentile(pct),
                 "top_modalidad": top_m,
+                "vial_count": vcnt if vcnt >= 5 or vcnt == 0 else None,
+                "vial_suppressed": 1 <= vcnt <= 4,
+                "vial_share_pct": round((vcnt / c_vial_total) * 100, 1) if c_vial_total else 0.0,
+                "vial_level": risk_level_from_percentile(vpct),
             }
         comunas_grid_meta.append(
             {
@@ -763,6 +773,8 @@ def main() -> None:
                 "name": COMUNA_NAMES.get(c, f"Comuna {c}"),
                 "lat": center_lat,
                 "lon": center_lon,
+                "total_hurto_24m": c_hurto_total if c_hurto_total >= 5 or c_hurto_total == 0 else None,
+                "total_vial_24m": c_vial_total if c_vial_total >= 5 or c_vial_total == 0 else None,
                 "franjas": fr_stats,
             }
         )

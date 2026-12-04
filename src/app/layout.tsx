@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Muévete Informado · Ventana Limpia Medellín — Seguridad peatonal, aire, lluvia y UV",
+  title: "Ventana Limpia Medellín — Atlas de aire, clima, UV y seguridad peatonal",
   description:
-    "Explora por cuadrantes y franjas horarias qué tan seguro es caminar en Medellín y cruza PM2.5, lluvia y radiación UV en vivo con datos abiertos verificados (Open-Meteo, SIATA y MEData).",
+    "Atlas urbano interactivo de Medellín que integra PM2.5, lluvia y UV en vivo, 7 estaciones oficiales SIATA y perfil histórico de seguridad peatonal (hurto caminando + siniestralidad vial) por comuna y cuadrante.",
 };
 
 export default function RootLayout({
